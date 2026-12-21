@@ -379,7 +379,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   <!-- READINESS CHECK (shows on lift days before workout) -->
   <!-- Injury rebuild: tap a sore area, the program works around it until cleared -->
   <div class="card" id="td-inj">
-    <div style="font-weight:800;font-size:var(--sm);">Something hurt?</div>
+    <div style="font-weight:800;font-size:var(--sm);">Something off today?</div>
     <div style="font-size:var(--xs);color:var(--mu);margin:2px 0 var(--g3);">Tap the area. Today's workout and your week rebuild around it until you clear it.</div>
     <div class="chip-row" id="td-inj-chips"></div>
     <div id="td-inj-out" style="display:none;font-size:var(--xs);color:var(--mu);margin-top:var(--g3);line-height:1.6;"></div>
@@ -1472,14 +1472,21 @@ function getProgDays(){
 
 // ── INJURY REBUILD ─────────────────────────────────────────────
 // User taps a sore area on Today (S.injuries). Every exercise that loads that area is
-// swapped for the first safe alternative (its SUBSTITUTES, then its library category,
-// then the area's fallback list), or dropped if nothing safe fits. Warm-ups and the
+// swapped for the first safe alternative in its SUBSTITUTES list, or dropped for the day
+// if nothing on that list is safe. Warm-ups and the
 // Face Pull / Prone Y-T-W finisher are never touched. Stays on until cleared.
-var INJ_AREAS=[['ribs','Ribs / Torso'],['shoulder','Shoulder'],['knee','Knee'],['back','Lower back'],['neck','Neck']];
+var INJ_AREAS=[['ribs','Ribs / Torso'],['shoulder','Shoulder'],['knee','Knee'],['back','Back'],['neck','Neck']];
 var INJ_AVOID={
-  ribs:['Zercher Squat','Zercher Lunge','Zercher Carry','Goblet Squat','Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout',
-        'Plank','Side Plank','Shoulder Taps','Lying Leg Raise','Pallof Press','Half-Kneeling Band Chop','Cable Anti-Rotation Hold',
-        'Medicine Ball Rotational Slam','Medicine Ball Slam','Bear Crawl','Rope Climb','Towel Pull-Ups','Suitcase Carry'],
+  ribs:[// Zercher: bar sits against the torso
+        'Zercher Squat','Zercher Lunge','Zercher Carry',
+        // every carry: braces and grips against the ribcage
+        'Farmer Carry','Plate Farmer Carry','Suitcase Carry','Overhead Carry','Bear Crawl','Sled Push','Prowler Drag',
+        // planks + leg raises + direct trunk work
+        'Plank','Side Plank','Shoulder Taps','Hanging Leg Raise','Hanging Knee Raise','Lying Leg Raise','Ab Wheel Rollout',
+        // rotation / anti-rotation through the ribs
+        'Pallof Press','Half-Kneeling Band Chop','Cable Anti-Rotation Hold','Medicine Ball Rotational Slam','Medicine Ball Slam',
+        // weight held against the chest / rope across the torso
+        'Goblet Squat','Rope Climb'],
   shoulder:['Overhead Press','Push Press','Z Press','Pike Push-Up','Dips','Barbell Bench Press','Dumbbell Bench Press','Push-Ups',
         'Pull-Ups','Chin-Ups','Towel Pull-Ups','Assisted Pull-Ups','Lat Pulldown','Straight Arm Pulldown','Rope Climb',
         'Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam'],
@@ -1490,8 +1497,6 @@ var INJ_AVOID={
         'Medicine Ball Slam','Medicine Ball Rotational Slam','Ab Wheel Rollout'],
   neck:['Back Squat','Overhead Press','Push Press','Z Press','Pike Push-Up','Overhead Carry','Rope Climb','Towel Pull-Ups','Medicine Ball Slam']
 };
-// Used only when nothing in the same category is safe (e.g. every squat with a sore knee)
-var INJ_FALLBACK={knee:['Barbell Hip Thrust','Single-Leg Glute Bridge'],back:['Barbell Hip Thrust','Single-Leg Glute Bridge']};
 function activeInj(){ return (S.injuries||[]).filter(function(a){return INJ_AVOID[a];}); }
 function injAvoided(n,areas){ return areas.some(function(a){return INJ_AVOID[a].indexOf(n)!==-1;}); }
 function injAreaNames(areas){ return areas.map(function(a){return INJ_AREAS.filter(function(x){return x[0]===a;})[0][1];}).join(' + '); }
@@ -1500,10 +1505,7 @@ function injRebuildDay(day,areas){
   day.ex.forEach(function(e){used[e.n]=1;});
   day.ex.forEach(function(e){
     if(e.isWarmup||e.n==='Face Pull'||e.n==='Prone Y-T-W Raises'||!injAvoided(e.n,areas)){out.push(e);return;}
-    var lib=EX_LIB.filter(function(x){return x.n===e.n;})[0];
-    var cands=(SUBSTITUTES[e.n]||[]).slice();
-    if(lib)EX_LIB.forEach(function(x){if(x.c===lib.c&&cands.indexOf(x.n)===-1)cands.push(x.n);});
-    areas.forEach(function(a){(INJ_FALLBACK[a]||[]).forEach(function(n){if(cands.indexOf(n)===-1)cands.push(n);});});
+    var cands=SUBSTITUTES[e.n]||[]; // the app's existing swap list only
     var pick=cands.filter(function(n){
       return n!==e.n&&!used[n]&&!injAvoided(n,areas)&&EX_LIB.some(function(x){return x.n===n;})&&
         (!curTrack().minimal||!MINIMAL_SWAPS[n]); // Bodyweight: never swap in equipment
