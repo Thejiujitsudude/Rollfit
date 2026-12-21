@@ -377,6 +377,14 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   </label>
 
   <!-- READINESS CHECK (shows on lift days before workout) -->
+  <!-- Injury rebuild: tap a sore area, the program works around it until cleared -->
+  <div class="card" id="td-inj">
+    <div style="font-weight:800;font-size:var(--sm);">Something hurt?</div>
+    <div style="font-size:var(--xs);color:var(--mu);margin:2px 0 var(--g3);">Tap the area. Today's workout and your week rebuild around it until you clear it.</div>
+    <div class="chip-row" id="td-inj-chips"></div>
+    <div id="td-inj-out" style="display:none;font-size:var(--xs);color:var(--mu);margin-top:var(--g3);line-height:1.6;"></div>
+  </div>
+
   <div class="card" id="td-readiness" style="display:none;">
     <div class="clbl">READINESS CHECK</div>
     <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g3);">How's your body today? This adjusts today's workout.</div>
@@ -1424,7 +1432,7 @@ function getProgDays(){
   var isDeloadWk=(w===6);
   var av=AV['w'+Math.min(8,w)];
 
-  return days.map(function(day){
+  var built=days.map(function(day){
     if(day.rest||!day.ex)return day;
     return Object.assign({},day,{ex:day.ex.map(function(e){
       if(e.isWarmup||e.pct||e.r==='max')return e; // skip dynamic warmups, primary lifts, and max-reps tests
@@ -1457,6 +1465,85 @@ function getProgDays(){
       return out;
     })});
   });
+  // 5. INJURY REBUILD — swap or drop anything that loads a sore area
+  var areas=activeInj();
+  return areas.length?built.map(function(d){return (d.rest||!d.ex)?d:injRebuildDay(d,areas);}):built;
+}
+
+// ── INJURY REBUILD ─────────────────────────────────────────────
+// User taps a sore area on Today (S.injuries). Every exercise that loads that area is
+// swapped for the first safe alternative (its SUBSTITUTES, then its library category,
+// then the area's fallback list), or dropped if nothing safe fits. Warm-ups and the
+// Face Pull / Prone Y-T-W finisher are never touched. Stays on until cleared.
+var INJ_AREAS=[['ribs','Ribs / Torso'],['shoulder','Shoulder'],['knee','Knee'],['back','Lower back'],['neck','Neck']];
+var INJ_AVOID={
+  ribs:['Zercher Squat','Zercher Lunge','Zercher Carry','Goblet Squat','Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout',
+        'Plank','Side Plank','Shoulder Taps','Lying Leg Raise','Pallof Press','Half-Kneeling Band Chop','Cable Anti-Rotation Hold',
+        'Medicine Ball Rotational Slam','Medicine Ball Slam','Bear Crawl','Rope Climb','Towel Pull-Ups','Suitcase Carry'],
+  shoulder:['Overhead Press','Push Press','Z Press','Pike Push-Up','Dips','Barbell Bench Press','Dumbbell Bench Press','Push-Ups',
+        'Pull-Ups','Chin-Ups','Towel Pull-Ups','Assisted Pull-Ups','Lat Pulldown','Straight Arm Pulldown','Rope Climb',
+        'Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam'],
+  knee:['Zercher Squat','Front Squat','Back Squat','Goblet Squat','Cossack Squat','Bulgarian Split Squat','Reverse Lunge',
+        'Weighted Lunge','Zercher Lunge','Step-Up','Box Jump','Broad Jump','Depth Jump','Hill Sprints','Sled Push','Prowler Drag'],
+  back:['Trap Bar Deadlift','Sumo Deadlift','Conventional Deadlift','Romanian Deadlift','Dumbbell RDL','Single-Leg RDL',
+        'Kettlebell Swing','Single-Arm KB Swing','Back Squat','Front Squat','Zercher Squat','Barbell Row','Pendlay Row','T-Bar Row',
+        'Medicine Ball Slam','Medicine Ball Rotational Slam','Ab Wheel Rollout'],
+  neck:['Back Squat','Overhead Press','Push Press','Z Press','Pike Push-Up','Overhead Carry','Rope Climb','Towel Pull-Ups','Medicine Ball Slam']
+};
+// Used only when nothing in the same category is safe (e.g. every squat with a sore knee)
+var INJ_FALLBACK={knee:['Barbell Hip Thrust','Single-Leg Glute Bridge'],back:['Barbell Hip Thrust','Single-Leg Glute Bridge']};
+function activeInj(){ return (S.injuries||[]).filter(function(a){return INJ_AVOID[a];}); }
+function injAvoided(n,areas){ return areas.some(function(a){return INJ_AVOID[a].indexOf(n)!==-1;}); }
+function injAreaNames(areas){ return areas.map(function(a){return INJ_AREAS.filter(function(x){return x[0]===a;})[0][1];}).join(' + '); }
+function injRebuildDay(day,areas){
+  var used={},out=[],dropped=[];
+  day.ex.forEach(function(e){used[e.n]=1;});
+  day.ex.forEach(function(e){
+    if(e.isWarmup||e.n==='Face Pull'||e.n==='Prone Y-T-W Raises'||!injAvoided(e.n,areas)){out.push(e);return;}
+    var lib=EX_LIB.filter(function(x){return x.n===e.n;})[0];
+    var cands=(SUBSTITUTES[e.n]||[]).slice();
+    if(lib)EX_LIB.forEach(function(x){if(x.c===lib.c&&cands.indexOf(x.n)===-1)cands.push(x.n);});
+    areas.forEach(function(a){(INJ_FALLBACK[a]||[]).forEach(function(n){if(cands.indexOf(n)===-1)cands.push(n);});});
+    var pick=cands.filter(function(n){
+      return n!==e.n&&!used[n]&&!injAvoided(n,areas)&&EX_LIB.some(function(x){return x.n===n;})&&
+        (!curTrack().minimal||!MINIMAL_SWAPS[n]); // Bodyweight: never swap in equipment
+    })[0];
+    if(!pick){dropped.push(e.n);return;}
+    used[pick]=1;
+    var pl=EX_LIB.filter(function(x){return x.n===pick;})[0];
+    var ne=Object.assign({},e,{n:pick,injSwap:e.n,
+      note:'Swapped in for '+e.n+' (working around '+injAreaNames(areas)+'). '+(pl?pl.note:'')});
+    if(ne.pct){delete ne.pct;ne.backoff=null;ne.wu=1;ne.s=3;ne.r=8;ne.rir=2;ne.rest=120;} // main-lift slot becomes rep-based
+    if(isHold(pick))ne.r=HOLD_SECS[pick]; else if(isHold(e.n)||ne.r==='max')ne.r=10;
+    out.push(ne);
+  });
+  return Object.assign({},day,{ex:out,injDropped:dropped});
+}
+function toggleInj(a){
+  var cur=S.injuries||[];
+  S.injuries=cur.indexOf(a)!==-1?cur.filter(function(x){return x!==a;}):cur.concat([a]);
+  save();
+  renderToday();
+}
+function clearInj(){ S.injuries=[]; save(); renderToday(); }
+function renderInjCard(day){
+  var areas=activeInj();
+  document.getElementById('td-inj-chips').innerHTML=INJ_AREAS.map(function(x){
+    return '<button class="chip'+(areas.indexOf(x[0])!==-1?' sel':'')+'" onclick="toggleInj(\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join('');
+  var out=document.getElementById('td-inj-out');
+  if(!areas.length){out.style.display='none';return;}
+  var lines=[];
+  if(day.rest||!day.ex.length)lines.push('Rest day. Your lift days are rebuilt around it.');
+  else{
+    day.ex.forEach(function(e){if(e.injSwap)lines.push('Swapped: '+e.injSwap+' &rarr; <strong style="color:var(--txt);">'+e.n+'</strong>');});
+    (day.injDropped||[]).forEach(function(n){lines.push('Removed today: '+n);});
+    if(!lines.length)lines.push('Nothing in today\'s workout loads that area.');
+  }
+  out.innerHTML='<strong style="color:var(--txt);">Working around: '+injAreaNames(areas)+'</strong><br>'+lines.join('<br>')+
+    '<br><span style="color:var(--mu2);">Not medical advice. Follow your doctor on when to train.</span> '+
+    '<button class="lnk" onclick="clearInj()" style="color:var(--red);padding:0;">Clear all</button>';
+  out.style.display='block';
 }
 
 // ── STATE ──────────────────────────────────────────────────────
@@ -1868,6 +1955,7 @@ function renderToday(){
   document.getElementById('td-sub').textContent=day.rest?'Rest / Roll light':day.ex.length+' exercises';
   var startBtn=document.getElementById('td-start-btn');
   startBtn.style.display=day.rest?'none':'';
+  renderInjCard(day);
   syncBJJSwitches();
   document.getElementById('td-purpose').textContent=day.rest?'No lifting today. Roll, drill, or rest, then mark the day done.':
     curTrack().minimal?'Tell us how you feel, then tap Start. No equipment needed.':'Tell us how you feel, then tap Start. Your weights are already loaded.';
