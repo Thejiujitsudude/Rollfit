@@ -9,7 +9,7 @@ Grappler (BJJ) strength training web app. Single self-contained `index.html` (~2
 - **No mat-schedule planning** (owner decision). Only a daily "Jiu-jitsu today" switch.
 - **FEATURE FREEZE (MVP testing).** No new features until testers (incl. Robert) say the core app is solid. Only fix bugs and confusing UX reported by testers.
 - **Workout-depth plan:** see `docs/program-framework.md` (own-words principles; never copy a paid program's workouts or use a coach's name).
-- **Freeze exception (owner-approved):** injury rebuild (Mat Strong gap #5). Other gaps from the Mat Strong comparison (roll logging, comp-date taper, focus areas, conditioning, time budget, timers, saved gyms, belt theme, full offline) are NOT approved yet.
+- **Freeze exceptions (owner-approved):** injury rebuild (Mat Strong gap #5); Neck + Arms exercises in the library (library / swap / Add Exercise only — not yet in the program days). Other gaps from the Mat Strong comparison (roll logging, comp-date taper, focus areas, conditioning, time budget, timers, saved gyms, belt theme, full offline) are NOT approved yet.
 - **Parked for after testing:** goal picker (Strength / Muscle / Conditioning, any combination) replacing the Focus tracks, with Bodyweight as an on/off switch. Conditioning stays out until then.
 
 ## Owner preferences
@@ -20,7 +20,7 @@ Grappler (BJJ) strength training web app. Single self-contained `index.html` (~2
 These apply to **Roll Fit's own program and its suggestions**. Exercises a user keeps from their own plan are allowed even if they break these (e.g. curls); the app may offer a swap but never forces it.
 
 - **Session order:** Dynamic warmup → primary compound → accessories → carry/grip → **Face Pull ALWAYS last**.
-- **Performance, not bodybuilding.** Movement patterns (hinge, squat, push, pull, carry, anti-rotation), no curls/extensions.
+- **Performance, not bodybuilding.** Movement patterns (hinge, squat, push, pull, carry, anti-rotation). **Exception (owner decision):** direct arm work (biceps / triceps: Hammer Curl, Towel Curl, Close-Grip Bench, Overhead Triceps Extension…) is allowed because it resists armbars, finishes chokes and builds frames. Neck work is allowed too.
 - **Core = Hanging Leg Raise family, Pallof Press family, planks (front + side) and Shoulder Taps.** No crunches or dead bugs. Planks/side planks are timed holds (`HOLD_SECS`, logged in seconds).
 - **1RMs tracked for 3 primary lifts only:** Trap Bar Deadlift, Zercher Squat, Dumbbell Bench Press. Everything else is RIR/rep based.
 - **Every program returns exactly 7 days** (week math is `Math.floor(dayIdx/7)+1`).
@@ -74,6 +74,7 @@ Primary top 180s · backoff 120s · primary warmup 60s · compound accessories 9
 ## Other systems
 - Belt/XP: `BELTS`, `renderBelt()` (loop-based auto-promotion, capped at 10th Dan black). +5 XP/set, +25/workout, +10 daily login.
 - Swaps: `SUBSTITUTES` (every EX_LIB exercise has ≥2), `openSwap()` / `doSwap()`.
+- Library has 84 exercises incl. **Neck** (Neck Harness Extension, Plate Neck Curl, Band Neck Isometrics, Manual Neck Isometrics) and **Arms** (Hammer Curl, Towel Curl, Towel Door Curl, Close-Grip Bench Press, Close-Grip Push-Up, Overhead Triceps Extension). They have their own swap lists and bodyweight versions, but are NOT added to any existing swap list, so the program and injury rebuild are unchanged. Neck exercises are on the injury `neck` avoid list.
 - Build From My Exercises: `MATCH_RULES` + `matchExercise()` keyword mapper → `startBuiltWorkout()`.
 - Rest days: `markRestDay()` advances dayIdx.
 - **Injury rebuild** ("Something off today?" card on Today, `S.injuries` = area keys, persists until "Clear all"). Areas: ribs, shoulder, knee, back, neck (`INJ_AREAS`, `INJ_AVOID`). Last step of `getProgDays()` → `injRebuildDay()`: each avoided exercise is swapped for the first safe option from its `SUBSTITUTES` list only; never a duplicate, never equipment on Bodyweight; dropped if nothing is safe. Warm-ups and the Face Pull / Prone Y-T-W finisher are never touched. A swapped main lift loses its %1RM and becomes 3×8 rep-based. Swapped exercises carry `injSwap`; the day carries `injDropped`; `renderInjCard()` lists both.

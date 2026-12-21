@@ -735,6 +735,20 @@ const EX_LIB=[
   {n:'Sled Push',             c:'Carry & Grip',   note:'Leg drive + upper body endurance. No eccentric = less soreness. Mat-friendly.'},
   {n:'Prowler Drag',          c:'Carry & Grip',   note:'Sled drag variation. Leg drive conditioning, joint-friendly.'},
   {n:'Hill Sprints',          c:'Carry & Grip',   note:'Explosive conditioning. Sled substitute — mat chase and scramble engine.'},
+
+  // NECK — choke + guillotine defense, posture under a front headlock. Start light, slow reps, no jerking.
+  {n:'Neck Harness Extension',  c:'Neck', note:'Harness on, hinge forward, lift your head against the load. Posture back when someone snaps you down. Start light.'},
+  {n:'Plate Neck Curl',         c:'Neck', note:'Lie face up on a bench, head off the end, light plate on your forehead (on a towel). Chin to chest, slow down. Resists being stacked and cranked.'},
+  {n:'Band Neck Isometrics',    c:'Neck', note:'Band around your head, step out, hold still for 10 sec: front, back, each side. Builds neck stiffness for chokes and guillotine defense.'},
+  {n:'Manual Neck Isometrics',  c:'Neck', note:'No equipment. Press your hand into your head and resist for 10 sec: front, back, each side. Push about half effort.'},
+
+  // ARMS — biceps resist armbar extension; forearms finish the guillotine squeeze; triceps frame and push off
+  {n:'Hammer Curl',             c:'Arms', note:'Neutral grip curl. Biceps + forearm (brachioradialis): the muscles that keep your arm bent when someone hunts an armbar.'},
+  {n:'Towel Curl',              c:'Arms', note:'Towel looped through a kettlebell or cable handle, curl while crushing the towel. Biceps plus grip, like holding a guillotine squeeze.'},
+  {n:'Towel Door Curl',         c:'Arms', note:'No equipment. Towel around a sturdy door handle (door closed), lean back, curl yourself toward the door. Keep elbows still.'},
+  {n:'Close-Grip Bench Press',  c:'Arms', note:'Hands shoulder-width, elbows tucked. Triceps for framing and pushing off the mat.'},
+  {n:'Close-Grip Push-Up',      c:'Arms', note:'Hands under your shoulders, elbows brush your ribs. Bodyweight triceps for frames.'},
+  {n:'Overhead Triceps Extension', c:'Arms', note:'One dumbbell held with both hands overhead, lower behind your head, press up. Long-head triceps for strong, locked-out frames.'},
 ];
 
 // ── PLATE CALCULATOR ─────────────────────────────────────────────
@@ -860,6 +874,18 @@ var SUBSTITUTES={
   'Pallof Press':['Half-Kneeling Band Chop','Side Plank','Shoulder Taps'],
   'Half-Kneeling Band Chop':['Pallof Press','Side Plank'],
   'Cable Anti-Rotation Hold':['Pallof Press','Side Plank'],
+  // NECK
+  'Neck Harness Extension':['Band Neck Isometrics','Manual Neck Isometrics'],
+  'Plate Neck Curl':['Band Neck Isometrics','Manual Neck Isometrics'],
+  'Band Neck Isometrics':['Manual Neck Isometrics','Plate Neck Curl'],
+  'Manual Neck Isometrics':['Band Neck Isometrics','Plate Neck Curl'],
+  // ARMS
+  'Hammer Curl':['Towel Curl','Towel Door Curl'],
+  'Towel Curl':['Hammer Curl','Towel Door Curl'],
+  'Towel Door Curl':['Hammer Curl','Towel Curl'],
+  'Close-Grip Bench Press':['Close-Grip Push-Up','Overhead Triceps Extension'],
+  'Close-Grip Push-Up':['Close-Grip Bench Press','Overhead Triceps Extension'],
+  'Overhead Triceps Extension':['Close-Grip Bench Press','Close-Grip Push-Up'],
   // CARRY & GRIP
   'Farmer Carry':['Plate Farmer Carry','Suitcase Carry','Overhead Carry'],
   'Plate Farmer Carry':['Farmer Carry','Suitcase Carry'],
@@ -892,6 +918,13 @@ var MATCH_RULES=[
   {kw:['hip thrust','glute bridge','bridge'],ex:'Barbell Hip Thrust'},
   {kw:['good morning'],ex:'Romanian Deadlift'},
   {kw:['nordic','ham curl','hamstring curl','leg curl'],ex:'Nordic Curl'},
+  {kw:['neck harness'],ex:'Neck Harness Extension'},
+  {kw:['neck curl','neck flexion'],ex:'Plate Neck Curl'},
+  {kw:['neck'],ex:'Band Neck Isometrics'},
+  {kw:['hammer curl','bicep','biceps','curl'],ex:'Hammer Curl'},
+  {kw:['close grip bench','close-grip bench'],ex:'Close-Grip Bench Press'},
+  {kw:['close grip push','close-grip push','diamond push'],ex:'Close-Grip Push-Up'},
+  {kw:['tricep','skull crusher','pushdown','push-down'],ex:'Overhead Triceps Extension'},
   {kw:['kettlebell swing','kb swing','swing'],ex:'Kettlebell Swing'},
   {kw:['clean','power clean','hang clean'],ex:'Kettlebell Swing'},
   // Squat
@@ -988,6 +1021,8 @@ function defaultScheme(exName){
   if(cat==='Warmup')return {s:3,r:5,rest:60};
   if(cat==='Carry & Grip')return {s:3,r:1,rest:60};
   if(cat==='Core')return {s:3,r:isHold(exName)?HOLD_SECS[exName]:10,rest:60};
+  if(cat==='Neck')return {s:2,r:12,rest:60};
+  if(cat==='Arms')return {s:3,r:10,rest:60};
   if(cat.indexOf('Pull')!==-1)return {s:3,r:8,rest:90};
   if(cat==='Push')return {s:3,r:8,rest:90};
   if(cat==='Hinge'||cat==='Squat')return {s:3,r:6,rest:90};
@@ -1495,7 +1530,8 @@ var INJ_AVOID={
   back:['Trap Bar Deadlift','Sumo Deadlift','Conventional Deadlift','Romanian Deadlift','Dumbbell RDL','Single-Leg RDL',
         'Kettlebell Swing','Single-Arm KB Swing','Back Squat','Front Squat','Zercher Squat','Barbell Row','Pendlay Row','T-Bar Row',
         'Medicine Ball Slam','Medicine Ball Rotational Slam','Ab Wheel Rollout'],
-  neck:['Back Squat','Overhead Press','Push Press','Z Press','Pike Push-Up','Overhead Carry','Rope Climb','Towel Pull-Ups','Medicine Ball Slam']
+  neck:['Back Squat','Overhead Press','Push Press','Z Press','Pike Push-Up','Overhead Carry','Rope Climb','Towel Pull-Ups','Medicine Ball Slam',
+        'Neck Harness Extension','Plate Neck Curl','Band Neck Isometrics','Manual Neck Isometrics']
 };
 function activeInj(){ return (S.injuries||[]).filter(function(a){return INJ_AVOID[a];}); }
 function injAvoided(n,areas){ return areas.some(function(a){return INJ_AVOID[a].indexOf(n)!==-1;}); }
@@ -1710,6 +1746,10 @@ var MINIMAL_SWAPS={
   // Carries / conditioning
   'Farmer Carry':['Bear Crawl',0],'Plate Farmer Carry':['Bear Crawl',0],'Suitcase Carry':['Bear Crawl',0],
   'Zercher Carry':['Bear Crawl',0],'Overhead Carry':['Bear Crawl',0],'Sled Push':['Hill Sprints',0],'Prowler Drag':['Hill Sprints',0],
+  // Neck + arms
+  'Neck Harness Extension':['Manual Neck Isometrics',0],'Plate Neck Curl':['Manual Neck Isometrics',0],'Band Neck Isometrics':['Manual Neck Isometrics',0],
+  'Hammer Curl':['Towel Door Curl',0],'Towel Curl':['Towel Door Curl',0],
+  'Close-Grip Bench Press':['Close-Grip Push-Up',0],'Overhead Triceps Extension':['Close-Grip Push-Up',0],
   // Prehab finisher (stays last)
   'Face Pull':['Prone Y-T-W Raises',0],
 };
