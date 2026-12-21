@@ -9,7 +9,7 @@ Grappler (BJJ) strength training web app. Single self-contained `index.html` (~2
 - **No mat-schedule planning** (owner decision). Only a daily "Jiu-jitsu today" switch.
 - **FEATURE FREEZE (MVP testing).** No new features until testers (incl. Robert) say the core app is solid. Only fix bugs and confusing UX reported by testers.
 - **Workout-depth plan:** see `docs/program-framework.md` (own-words principles; never copy a paid program's workouts or use a coach's name).
-- **Freeze exceptions (owner-approved):** injury rebuild (Mat Strong gap #5); Neck + Arms exercises in the library (library / swap / Add Exercise only — not yet in the program days). Other gaps from the Mat Strong comparison (roll logging, comp-date taper, focus areas, conditioning, time budget, timers, saved gyms, belt theme, full offline) are NOT approved yet.
+- **Freeze exceptions (owner-approved):** injury rebuild (Mat Strong gap #5); Neck + Arms exercises in the library AND in the program days (`ARM()` / `NECK()` helpers in `getProgDaysRaw`, 2 sets each; arms 2–3×/week, neck 2×/week; not in week 9 test week). Other gaps from the Mat Strong comparison (roll logging, comp-date taper, focus areas, conditioning, time budget, timers, saved gyms, belt theme, full offline) are NOT approved yet.
 - **Parked for after testing:** goal picker (Strength / Muscle / Conditioning, any combination) replacing the Focus tracks, with Bodyweight as an on/off switch. Conditioning stays out until then.
 
 ## Owner preferences
@@ -19,7 +19,7 @@ Grappler (BJJ) strength training web app. Single self-contained `index.html` (~2
 ## Hard rules (do not break)
 These apply to **Roll Fit's own program and its suggestions**. Exercises a user keeps from their own plan are allowed even if they break these (e.g. curls); the app may offer a swap but never forces it.
 
-- **Session order:** Dynamic warmup → primary compound → accessories → carry/grip → **Face Pull ALWAYS last**.
+- **Session order:** Dynamic warmup → primary compound → accessories → arms → carry/grip → neck → **Face Pull ALWAYS last**.
 - **Performance, not bodybuilding.** Movement patterns (hinge, squat, push, pull, carry, anti-rotation). **Exception (owner decision):** direct arm work (biceps / triceps: Hammer Curl, Towel Curl, Close-Grip Bench, Overhead Triceps Extension…) is allowed because it resists armbars, finishes chokes and builds frames. Neck work is allowed too.
 - **Core = Hanging Leg Raise family, Pallof Press family, planks (front + side) and Shoulder Taps.** No crunches or dead bugs. Planks/side planks are timed holds (`HOLD_SECS`, logged in seconds).
 - **1RMs tracked for 3 primary lifts only:** Trap Bar Deadlift, Zercher Squat, Dumbbell Bench Press. Everything else is RIR/rep based.

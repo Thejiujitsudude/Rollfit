@@ -1250,6 +1250,11 @@ function getProgDaysRaw(){
     {name:'Rest',rest:true,lbl:'REST',ex:[]},
   ];
 
+  // Arm + neck work (owner decision): arms after accessories, neck after the carry, Face Pull still last
+  function libNote(n){var x=EX_LIB.filter(function(e){return e.n===n;})[0];return x?x.note:'';}
+  function ARM(n){return {n:n,wu:0,s:2,r:10,rir:rir,rest:60,note:'ARMS — '+libNote(n)};}
+  function NECK(n){var iso=n==='Band Neck Isometrics';
+    return {n:n,wu:0,s:2,r:iso?4:15,rir:rir,rest:60,note:'NECK — '+libNote(n)+(iso?' 1 rep = one 10-sec hold: front, back, left, right.':' Start light. Slow, controlled reps.')};}
   // Primary lift helper — work up to 1 heavy top set, then move on (Rosati method)
   var WHY_LIFT={
     'Trap Bar Deadlift':' WHY THIS LIFT — easier on the lower back than a straight-bar deadlift, and builds the hip drive you use for shots and bridging.',
@@ -1287,7 +1292,7 @@ function getProgDaysRaw(){
       {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict vertical push. Pummeling strength.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
       // 5+6. CARRY + PREHAB
-      fc(2),fp(),
+      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
     ]},
     {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
     {name:'Day 2 · Full Body B',rest:false,lbl:'S&C',ex:[
@@ -1297,7 +1302,7 @@ function getProgDaysRaw(){
       {n:'Bulgarian Split Squat',wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — per leg. Best unilateral for grapplers.'},
       {n:'Chin-Ups',       wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — supinated grip. Submission pulling strength.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60, note:'ACCESSORY — anti-rotation. Both sides.'},
-      fc(2),fp(),
+      ARM('Overhead Triceps Extension'),fc(2),NECK('Band Neck Isometrics'),fp(),
     ]},
     {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
     {name:'Rest',rest:true,lbl:'REST',ex:[]},
@@ -1313,7 +1318,7 @@ function getProgDaysRaw(){
       {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Add weight when reps feel smooth.'},
       {n:'Cable Row',      wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — horizontal pull. Drive elbows back, squeeze lats.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      fc(2),fp(),
+      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
     ]},
     {name:'Day 2 · Squat + Push',rest:false,lbl:'S&C',ex:[
       ...wuSquat(),
@@ -1322,7 +1327,7 @@ function getProgDaysRaw(){
       {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict press. Pummeling and underhook strength.'},
       {n:'Dips',           wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — guard frames. Add weight when bodyweight feels easy.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation. Both sides.'},
-      fc(2),fp(),
+      ARM('Overhead Triceps Extension'),fc(2),NECK('Band Neck Isometrics'),fp(),
     ]},
     {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
     {name:'Day 3 · Lunge + Pull',rest:false,lbl:'S&C',ex:[
@@ -1333,7 +1338,7 @@ function getProgDaysRaw(){
       {n:'One-Arm DB Row', wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — unilateral pull. Arm drag and underhook strength.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — guard retention + triangle setup strength.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation, hits obliques. Both sides.'},
-      fc(2),fp(),
+      ARM('Towel Curl'),fc(2),fp(),
     ]},
     {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
     {name:'Active Recovery',rest:true,lbl:'REST',ex:[]},
@@ -1348,7 +1353,7 @@ function getProgDaysRaw(){
       {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Full hang.'},
       {n:'Cable Row',      wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — horizontal pull. Back thickness for top pressure.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      fc(2),fp(),
+      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
     ]},
     {name:'Day 2 · Squat + Push',rest:false,lbl:'S&C',ex:[
       ...wuSquat(),
@@ -1357,7 +1362,7 @@ function getProgDaysRaw(){
       {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict press. Pummeling strength.'},
       {n:'Dips',           wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — guard frames.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation. Both sides.'},
-      fc(2),fp(),
+      fc(2),NECK('Band Neck Isometrics'),fp(),
     ]},
     {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
     {name:'Day 3 · Pull + Press',rest:false,lbl:'S&C',ex:[
@@ -1367,7 +1372,7 @@ function getProgDaysRaw(){
       {n:'Barbell Row',    wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — compound back. Pulling opponents into position.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — guard and triangle strength.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation, hits obliques. Both sides.'},
-      fc(2),fp(),
+      ARM('Overhead Triceps Extension'),fc(2),fp(),
     ]},
     {name:'Day 4 · Lunge + Carry',rest:false,lbl:'S&C',ex:[
       ...wuSquat(),
@@ -1375,6 +1380,7 @@ function getProgDaysRaw(){
       {n:'Romanian Deadlift',wu:1,s:3,r:8,rir:rir,rest:90,note:'HINGE — 2nd hinge exposure. Hamstring + glute for bridging and sprawl defense. Slow eccentric.'},
       {n:'Straight Arm Pulldown',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — heavy hands. Snapping opponents down.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
+      ARM('Towel Curl'),
       {n:'Plate Farmer Carry',wu:0,s:3,r:1,rir:1,rest:45,note:'GRIP — pinch grip. ~40m walk per set.'},
       fp(),
     ]},
@@ -1390,7 +1396,7 @@ function getProgDaysRaw(){
       {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Full hang.'},
       {n:'Cable Row',      wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — horizontal pull.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      fc(2),fp(),
+      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
     ]},
     {name:'Day 2 · Squat + Push',rest:false,lbl:'S&C',ex:[
       ...wuSquat(),
@@ -1399,7 +1405,7 @@ function getProgDaysRaw(){
       {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict press.'},
       {n:'Dips',           wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — guard frames.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation.'},
-      fc(2),fp(),
+      fc(2),NECK('Band Neck Isometrics'),fp(),
     ]},
     {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
     {name:'Day 3 · Pull + Press',rest:false,lbl:'S&C',ex:[
@@ -1409,7 +1415,7 @@ function getProgDaysRaw(){
       {n:'Barbell Row',    wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — compound back builder.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — guard strength.'},
       {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation, hits obliques. Both sides.'},
-      fc(2),fp(),
+      ARM('Overhead Triceps Extension'),fc(2),fp(),
     ]},
     {name:'Day 4 · Lunge + Carry',rest:false,lbl:'S&C',ex:[
       ...wuSquat(),
@@ -1418,6 +1424,7 @@ function getProgDaysRaw(){
       {n:'One-Arm DB Row', wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — unilateral pull. Arm drag strength.'},
       {n:'Straight Arm Pulldown',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — lat isolation. Heavy hands.'},
       {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
+      ARM('Towel Curl'),
       {n:'Plate Farmer Carry',wu:0,s:3,r:1,rir:1,rest:45,note:'GRIP — pinch grip. ~40m.'},
       fp(),
     ]},
@@ -1524,7 +1531,8 @@ var INJ_AVOID={
         'Goblet Squat','Rope Climb'],
   shoulder:['Overhead Press','Push Press','Z Press','Pike Push-Up','Dips','Barbell Bench Press','Dumbbell Bench Press','Push-Ups',
         'Pull-Ups','Chin-Ups','Towel Pull-Ups','Assisted Pull-Ups','Lat Pulldown','Straight Arm Pulldown','Rope Climb',
-        'Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam'],
+        'Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam',
+        'Overhead Triceps Extension'],
   knee:['Zercher Squat','Front Squat','Back Squat','Goblet Squat','Cossack Squat','Bulgarian Split Squat','Reverse Lunge',
         'Weighted Lunge','Zercher Lunge','Step-Up','Box Jump','Broad Jump','Depth Jump','Hill Sprints','Sled Push','Prowler Drag'],
   back:['Trap Bar Deadlift','Sumo Deadlift','Conventional Deadlift','Romanian Deadlift','Dumbbell RDL','Single-Leg RDL',
