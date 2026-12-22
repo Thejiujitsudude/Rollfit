@@ -41,6 +41,7 @@ onboarded, name, daysPerWeek (2–5), track, belt, stripes, xp, dayIdx, orms{}, 
 - `getProgDays()` — wrapper that applies: weekly volume waves (`AV` table via `AV_KEY`), goal-track volume (`TRACKS.volMult`), Minimal Equipment swaps (`MINIMAL_SWAPS` with scale factors).
 - `P()` (inside getProgDaysRaw) — builds primary lifts from `TBD` / `ZSQ` / `DBB` weekly tables; applies track `pctAdj`.
 - **9-week block:** wk1–2 accumulation, wk3–5 intensification, **wk6 deload**, wk7–8 rebuild, **wk9 test**. Test result becomes next block's 1RM.
+- **Block lifecycle:** `dayIdx` 0-62 = weeks 1-9. At 63 `blockDone()` is true: nothing is scheduled, `openBlockDone()` shows editable 1RMs (higher of week 9 test via `testedORM()` and current). `acceptBlock()` saves them, clears `pctBump`, sets `S.deload` and `dayIdx=63`. **Week 10 = post-test deload** (dayIdx 63-69, `wk()===10`): same exercises, sets halved, 1 top set 70% × 8 with no back-offs, accessories ~85% weight, no progression recorded. `advanceDay()` then starts the next block (`S.block`+1, `dayIdx=0`, `S.blockStart` = workouts.length). Always move days with `advanceDay()`. `isDeloadW(w)` = week 6 or 10.
 - Dynamic warmups: `wuHinge()`, `wuSquat()`, `wuPush()`, `wuGeneral()` — items flagged `isWarmup:true` (checklist only, no load).
 - Hinge trained 2x/week in all programs (2nd exposure = RDL, or KB Swing on 2-day).
 - Note: `ax()` and `prim()` are legacy/unused.
@@ -91,7 +92,7 @@ Primary top 180s · backoff 120s · primary warmup 60s · compound accessories 9
 - `AV` table rest column is stale and ignored; only its sets/reps are used.
 
 ## Verification habit
-After any change: extract the `<script>` block, run `node --check`, then a mocked-DOM run of: all 4 tracks × 2/3/4/5 days × weeks 1–9 through `getProgDays/renderToday/renderProgram/renderHome`, plus start → log → finish workout.
+After any change: extract the `<script>` block, run `node --check`, then a mocked-DOM run of: all 4 tracks × 2/3/4/5 days × weeks 1–9 plus the deload week (`S.deload=true`, dayIdx 63-69) through `getProgDays/renderToday/renderProgram/renderHome`, plus start → log → finish workout.
 
 ## Before public launch (checklist)
 - Supabase → Authentication → Sign In / Providers → turn **Confirm email back ON** (off during testing because the built-in mailer is heavily rate-limited and confirm links open in Safari, not the Home Screen app).

@@ -523,14 +523,16 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
 <div class="ov" id="ov-block-done">
   <div class="sh">
     <div class="hnd"></div>
-    <div style="font-size:1.2rem;font-weight:900;margin-bottom:4px;">Block Complete</div>
-    <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g5);">9 weeks done. Here are your suggested new 1RMs based on your best logged sets.</div>
-    <div class="clbl">SUGGESTED 1RMs</div>
-    <div id="block-orm-list" style="margin-bottom:var(--g4);"></div>
-    <div style="background:var(--sf2);border-radius:var(--rs);padding:var(--g3) var(--g4);margin-bottom:var(--g5);font-size:var(--xs);color:var(--mu);line-height:1.6;">
-      Estimated using the <strong style="color:var(--txt);">Epley formula</strong> from your best logged sets. If you hit a true max single in Week 9, use that instead.
+    <div style="font-size:1.2rem;font-weight:900;margin-bottom:4px;" id="block-title">Block Complete</div>
+    <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g5);" id="block-sub"></div>
+    <div id="block-orm-wrap">
+      <div class="clbl">NEW 1RMs</div>
+      <div id="block-orm-list" style="margin-bottom:var(--g4);"></div>
+      <div style="background:var(--sf2);border-radius:var(--rs);padding:var(--g3) var(--g4);margin-bottom:var(--g5);font-size:var(--xs);color:var(--mu);line-height:1.6;">
+        Filled in with your week 9 test or your current 1RM, whichever is higher. Change any number that looks off.
+      </div>
     </div>
-    <button class="btn btn-p" onclick="acceptBlock()" style="margin-bottom:var(--g2);">Accept & Start Block 2 →</button>
+    <button class="btn btn-p" onclick="acceptBlock()" style="margin-bottom:var(--g2);">Accept &amp; Start Deload Week</button>
     <button class="btn btn-g" onclick="closeOv('ov-block-done')">Review First</button>
   </div>
 </div>
@@ -1114,7 +1116,20 @@ function doSwap(ei,newName){
 // PRIMARY LIFTS get %1RM warmup pyramid + top set (+ optional backoff)
 // EVERYTHING ELSE uses RIR guidance — never prescribed exact %
 
-function wk(){ return Math.min(9,Math.floor((S.dayIdx||0)/7)+1); }
+// Weeks 1-9 = the block. Week 10 = post-test deload, only after acceptBlock() (S.deload).
+function wk(){ return Math.min(S.deload?10:9,Math.floor((S.dayIdx||0)/7)+1); }
+function isDeloadW(w){ return w===6||w===10; }
+// Week 9 finished but the new 1RMs aren't accepted yet: nothing is scheduled until they are
+function blockDone(){ return (S.dayIdx||0)>=63&&!S.deload; }
+function blockLbl(){ return (S.block||1)>1?'BLOCK '+S.block:'BLOCK'; }
+// Move one program day forward; finishing the deload week starts the next block at week 1
+function advanceDay(){
+  S.dayIdx=(S.dayIdx||0)+1;
+  if(S.deload&&S.dayIdx>=70){
+    S.block=(S.block||1)+1;S.dayIdx=0;S.deload=false;S.daySwap=null;
+    S.blockStart=S.workouts.length; // first workout index of this block
+  }
+}
 
 // Accessory volume tables [sets,reps,rpe,rest]
 const AV={
@@ -1226,7 +1241,7 @@ function fc(sets){ // Grip finisher
 function getProgDaysRaw(){
   var d=S.daysPerWeek||3;
   var w=wk();
-  var isDeload=w===6;
+  var isDeload=isDeloadW(w);
   var rir=isDeload?3:1;
 
   // ── WEEK 9: TEST WEEK ─────────────────────────────────────────
@@ -1276,7 +1291,7 @@ function getProgDaysRaw(){
     'Dumbbell Bench Press':' WHY THIS LIFT — easier on shoulders that take kimura and americana pressure, and each arm works on its own, like framing.'
   };
   function P(src,name,wuOverride){
-    var t=src['w'+Math.min(8,w)];
+    var t=w===10?Object.assign({},src.w6,{s:1,r:8,pct:70}):src['w'+Math.min(8,w)]; // post-test deload: 1 top set at 70%
     var trk=curTrack();
     if(trk.minimal){ // Bodyweight: no 1RM loading — reps with a slow tempo, progressed by double progression
       return {n:applyTrackSwap(name),wu:0,s:isDeload?2:(w<=2?3:4),r:isDeload?8:(w>=3&&w<=5?12:10),rir:rir,rest:90,
@@ -1290,7 +1305,7 @@ function getProgDaysRaw(){
       wu:wuOverride||t.wu,
       s:t.s, r:t.r, pct:pct, rest:t.rest,
       backoff: (t.bo&&!isDeload)?t.bo:null,
-      note:(isDeload?'DELOAD — ':'')+'STRENGTH — warm-up sets, then 1 top set at '+pct+'% × '+t.r+' reps. Stop with '+(isDeload?'about 3':'1-2')+' reps left in the tank. Work up, hit it, move on.'+(WHY_LIFT[exName]||'')
+      note:(isDeload?'DELOAD — ':'')+'STRENGTH — warm-up sets, then 1 top set at '+pct+'% × '+t.r+' reps. Stop with '+(w===10?'3-4':isDeload?'about 3':'1-2')+' reps left in the tank. Work up, hit it, move on.'+(WHY_LIFT[exName]||'')
     };
   }
 
@@ -1485,7 +1500,7 @@ function getProgDays(){
   var days=getProgDaysRaw();
   var trk=curTrack();
   var w=wk();
-  var isDeloadWk=(w===6);
+  var isDeloadWk=isDeloadW(w);
   var av=AV['w'+Math.min(8,w)];
 
   var built=days.map(function(day){
@@ -1500,7 +1515,7 @@ function getProgDays(){
         var wave=av[key];
         var patch={s:wave[0]};
         // On deload week, also force the lower rep target so the deload actually lands
-        if(isDeloadWk)patch.r=wave[1];
+        if(w===6)patch.r=wave[1];
         out=Object.assign({},out,patch);
       }
 
@@ -1516,6 +1531,8 @@ function getProgDays(){
         var newSets=Math.max(2,Math.round(out.s*trk.volMult));
         if(newSets!==out.s)out=Object.assign({},out,{s:newSets});
       }
+      // Post-test deload: half the normal sets, same exercises
+      if(w===10)out=Object.assign({},out,{s:Math.max(1,Math.round(out.s/2))});
       // 4. Timed holds use seconds, not reps
       if(isHold(out.n))out=Object.assign({},out,{r:isDeloadWk?20:HOLD_SECS[out.n]});
       return out;
@@ -1576,7 +1593,7 @@ function injRebuildDay(day,areas){
     var pl=EX_LIB.filter(function(x){return x.n===pick;})[0];
     var ne=Object.assign({},e,{n:pick,injSwap:e.n,
       note:'Swapped in for '+e.n+' (working around '+injAreaNames(areas)+'). '+(pl?pl.note:'')});
-    if(ne.pct){delete ne.pct;ne.backoff=null;ne.wu=1;ne.s=3;ne.r=8;ne.rir=2;ne.rest=120;} // main-lift slot becomes rep-based
+    if(ne.pct){delete ne.pct;ne.backoff=null;ne.wu=1;ne.s=wk()===10?2:3;ne.r=8;ne.rir=2;ne.rest=120;} // main-lift slot becomes rep-based
     if(isHold(pick))ne.r=HOLD_SECS[pick]; else if(isHold(e.n)||ne.r==='max')ne.r=10;
     out.push(ne);
   });
@@ -1615,6 +1632,7 @@ var S={
   belt:'white', stripes:0, xp:0, lastSessXP:0,
   dayIdx:0, orms:{}, prs:{}, workouts:[], startDate:null, lastLogin:null,
   bjjDays:[], bjjLog:[], fatigueLog:[], hardRoll:null, daySwap:null,
+  block:1, deload:false, blockStart:0,
   // Progressive overload tracking
   // pctBump: {exerciseName: +pct} — added on top of the program's weekly %1RM (not on deload/test week)
   // dpState: {exerciseName: {reps, hitTopTwice, weight}} — double progression state for accessories
@@ -1951,7 +1969,7 @@ function renderBJJDays(){
   }).join('');
 }
 function isHeavyDay(day){
-  return !day.rest&&day.ex.some(function(e){return e.pct&&(e.n==='Trap Bar Deadlift'||e.n==='Zercher Squat');});
+  return wk()!==10&&!day.rest&&day.ex.some(function(e){return e.pct&&(e.n==='Trap Bar Deadlift'||e.n==='Zercher Squat');});
 }
 // S.daySwap trades two days inside one program week; it expires with that week
 function activeDaySwap(){
@@ -1973,6 +1991,7 @@ function swapHeavyDay(){
 }
 function undoDaySwap(){ if(AWO)return; S.daySwap=null; save(); renderToday(); }
 function renderHeavyWarn(){
+  if(blockDone()){document.getElementById('td-heavy').style.display='none';return;}
   var el=document.getElementById('td-heavy'),days=getProgDays(),cur=S.dayIdx%days.length,day=days[cur];
   var sw=activeDaySwap(),wd=WEEKDAYS[new Date().getDay()];
   el.style.display='none';
@@ -2010,6 +2029,7 @@ function saveFatigue(){
   save();
   closeOv('ov-fatigue');
   goScr(woOrigin);
+  if(blockDone())openBlockDone();
 }
 
 // ── SCREENS ────────────────────────────────────────────────────
@@ -2041,8 +2061,9 @@ function renderHome(){
   var g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
   document.getElementById('h-greet').textContent=g+', '+S.name;
   var w=wk();
-  var wc=w===9?'#e2bf73':w===6?'#3498db':'var(--red)';
-  var wl=w===9?'BLOCK · WEEK 9 — TEST WEEK':w===6?'BLOCK · WEEK '+w+' DELOAD':'BLOCK · WEEK '+w+' OF 9';
+  var done=blockDone();
+  var wc=w===9?'#e2bf73':isDeloadW(w)?'#3498db':'var(--red)';
+  var wl=done?blockLbl()+' COMPLETE':w===10?'DELOAD WEEK':w===9?blockLbl()+' · WEEK 9 — TEST WEEK':w===6?blockLbl()+' · WEEK '+w+' DELOAD':blockLbl()+' · WEEK '+w+' OF 9';
   var wlEl=document.getElementById('h-week-lbl');
   wlEl.textContent=wl;wlEl.style.color=wc;
   // Banner
@@ -2050,7 +2071,12 @@ function renderHome(){
   var day=days[S.dayIdx%days.length];
   var bn=document.getElementById('h-banner');
   var btn=document.getElementById('h-bn-btn');
-  if(day.rest){
+  if(done){
+    bn.className='banner';
+    document.getElementById('h-bn-h').textContent='Block complete';
+    document.getElementById('h-bn-s').textContent='Confirm your new 1RMs to start your deload week.';
+    btn.style.display='';
+  } else if(day.rest){
     bn.className='banner rest';
     document.getElementById('h-bn-h').textContent='Rest day';
     document.getElementById('h-bn-s').textContent='Roll light or drill technique.';
@@ -2089,19 +2115,66 @@ function renderHome(){
   }).join(''):'<div style="color:var(--mu);font-size:var(--sm);">No sessions yet. Get after it.</div>';
 }
 
+// ── BLOCK COMPLETE → DELOAD WEEK → NEXT BLOCK ──────────────────
+// Best week 9 test this block: a true single counts as-is, 2+ reps use the Epley estimate
+function testedORM(n){
+  var best=0;
+  (S.workouts||[]).slice(S.blockStart||0).forEach(function(wo){
+    if((wo.dayName||'').indexOf('Test ')!==0)return;
+    wo.ex.forEach(function(ex){
+      if(ex.n!==n)return;
+      ex.sets.forEach(function(x){
+        var w=parseFloat(x.w)||0,r=parseFloat(x.r)||0;
+        if(x.done&&x.type==='top'&&w>0&&r>0)best=Math.max(best,r===1?w:round25(w*(1+r/30)));
+      });
+    });
+  });
+  return best;
+}
+function openBlockDone(){
+  var bw=curTrack().minimal;
+  document.getElementById('block-title').textContent='Block '+(S.block||1)+' Complete';
+  document.getElementById('block-sub').textContent='9 weeks done. Next is an easy deload week, then Block '+((S.block||1)+1)+'.';
+  document.getElementById('block-orm-wrap').style.display=bw?'none':'';
+  document.getElementById('block-orm-list').innerHTML=bw?'':PRIMARY_LIFTS.map(function(n){
+    var cur=S.orms[n]||0,t=testedORM(n);
+    return '<div style="margin-bottom:var(--g3);"><div style="font-size:var(--xs);color:var(--mu);margin-bottom:4px;">'+n+
+      ' &middot; tested '+(t?t+' lb':'—')+' &middot; current '+(cur?cur+' lb':'—')+'</div>'+
+      '<input class="si" data-block-orm="'+n+'" type="number" inputmode="decimal" value="'+(Math.max(cur,t)||'')+'" placeholder="lb" style="border-radius:var(--rs);padding:11px var(--g4);width:100%;text-align:left;"></div>';
+  }).join('');
+  openOv('ov-block-done');
+}
+function acceptBlock(){
+  if(!blockDone())return;
+  document.querySelectorAll('[data-block-orm]').forEach(function(inp){
+    var v=parseFloat(inp.value);
+    if(!isNaN(v)&&v>0)S.orms[inp.dataset.blockOrm]=v;
+  });
+  S.pctBump={}; // earned bumps are already part of the new 1RMs
+  S.daySwap=null;
+  S.deload=true;S.dayIdx=63;
+  save();
+  closeOv('ov-block-done');
+  goScr('today');
+}
+
 // ── TODAY ──────────────────────────────────────────────────────
 function markRestDay(){
-  S.dayIdx=(S.dayIdx||0)+1;
+  advanceDay();
   save();
   renderToday();
   renderHome();
+  if(blockDone())openBlockDone();
 }
 
 function renderToday(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
   var w=wk();
-  document.getElementById('td-tag').textContent='WEEK '+w+' · DAY '+((S.dayIdx%days.length)+1);
+  var done=blockDone();
+  if(done)day={name:'Block complete',rest:true,ex:[]};
+  document.getElementById('td-tag').textContent=done?blockLbl()+' · WEEK 9 DONE':
+    (w===10?'DELOAD WEEK':((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w)+' · DAY '+((S.dayIdx%days.length)+1);
   document.getElementById('td-title').textContent=day.name;
   document.getElementById('td-sub').textContent=day.rest?'Rest / Roll light':day.ex.length+' exercises';
   var startBtn=document.getElementById('td-start-btn');
@@ -2114,6 +2187,14 @@ function renderToday(){
   document.getElementById('td-purpose').textContent=day.rest?'No lifting today. Roll, drill, or rest, then mark the day done.':
     curTrack().minimal?'Tell us how you feel, then tap Start. No equipment needed.':'Tell us how you feel, then tap Start. Your weights are already loaded.';
   document.getElementById('td-nogym-btn').style.display=(day.rest||curTrack().minimal)?'none':'';
+  if(done){
+    document.getElementById('td-sub').textContent='9 weeks done';
+    document.getElementById('td-purpose').textContent='Next up: an easy deload week, then Block '+((S.block||1)+1)+'.';
+    document.getElementById('td-readiness').style.display='none';
+    document.getElementById('td-preview').innerHTML='<button class="btn btn-p" onclick="openBlockDone()">'+(curTrack().minimal?'Start deload week':'Confirm 1RMs + start deload')+'</button>';
+    document.getElementById('td-perf').innerHTML='';
+    return;
+  }
 
   // Readiness card — only on lift days
   var rdCard=document.getElementById('td-readiness');
@@ -2179,7 +2260,7 @@ function effectiveORM(name){
 // Deload (wk6) and test week (wk9) always use the program % as written.
 function topSetPct(e){
   var w=wk();
-  if(w===6||w===9)return e.pct;
+  if(isDeloadW(w)||w===9)return e.pct;
   var bump=(S.pctBump&&S.pctBump[e.n])||0;
   return Math.min(95,e.pct+bump);
 }
@@ -2202,7 +2283,7 @@ function exDetailLine(e){
 function renderTodayPreview(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
-  if(day.rest||!day.ex.length)return;
+  if(blockDone()||day.rest||!day.ex.length)return;
   var mult=topSetMult();
   var lvl=readinessLevel();
   var prev=document.getElementById('td-preview');
@@ -2246,9 +2327,9 @@ function bestFor(name){
 // ── PROGRAM ────────────────────────────────────────────────────
 function renderProgram(){
   var days=getProgDays();
-  var cur=S.dayIdx%days.length;
+  var done=blockDone(),cur=done?-1:S.dayIdx%days.length;
   var w=wk();
-  document.getElementById('prog-week-lbl').textContent='WEEK '+w+' OF 9 · '+(S.daysPerWeek)+'-DAY PROGRAM';
+  document.getElementById('prog-week-lbl').textContent=(done?blockLbl()+' COMPLETE':w===10?'DELOAD WEEK':((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' OF 9')+' · '+(S.daysPerWeek)+'-DAY PROGRAM';
   document.getElementById('prog-days').innerHTML=days.map(function(day,i){
     var isTd=i===cur;
     var wuN=day.ex.filter(function(e){return e.isWarmup;}).length;
@@ -2352,7 +2433,7 @@ function buildSets(e){
   } else {
     // ACCESSORY — use dpState if available, otherwise last logged weight for this exercise
     // EXCEPTION: on deload week (6), the program's reduced reps win so the deload actually lands
-    var isDeloadWeek=(wk()===6);
+    var isDeloadWeek=isDeloadW(wk());
     var dp=S.dpState&&S.dpState[e.n];
     var targetReps=(dp&&!isDeloadWeek)?dp.reps:e.r;
     var targetW='';
@@ -2377,7 +2458,7 @@ function buildSets(e){
     // Apply recovery reduction to accessory weights too
     if(recoveryMode&&targetW){targetW=round25(parseFloat(targetW)*rmult);}
     // On recovery days, drop one set from accessories (min 2)
-    var accSets=trimVolume?Math.max(2,e.s-1):e.s;
+    var accSets=trimVolume?Math.min(e.s,Math.max(2,e.s-1)):e.s; // a trim never adds a set
     if(e.wu){sets.push({w:targetW,r:targetReps,done:false,type:'wu',lbl:'W1'});}
     for(var k=0;k<accSets;k++){
       sets.push({w:targetW,r:targetReps,done:false,type:'work',lbl:''+(k+1)});
@@ -2388,6 +2469,7 @@ function buildSets(e){
 
 function startWorkout(){
   if(AWO){closeOv('ov-build');resumeWO();return;}
+  if(blockDone()){openBlockDone();return;}
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
   if(day.rest)return;
@@ -2736,7 +2818,7 @@ function applyProgressiveOverload(savedWorkout){
       if(isNaN(loggedRIR))return;
       // Deload and test weeks don't change the bump — easy sets are expected there
       var w=wk();
-      if(w===6||w===9)return;
+      if(isDeloadW(w)||w===9)return;
       var curBump=S.pctBump[ex.n]||0;
       if(loggedRIR>=(TARGET_RIR+2)){
         var newBump=Math.min(10,curBump+2);
@@ -2748,6 +2830,7 @@ function applyProgressiveOverload(savedWorkout){
         }
       }
     } else {
+      if(wk()===10)return; // post-test deload is light on purpose; Block 2 resumes from the pre-deload weights
       var workSets=ex.sets.filter(function(s){return (s.type==='work'||s.type==='bo')&&s.done;});
       if(!workSets.length)return;
       var dp=S.dpState[ex.n];
@@ -2823,7 +2906,7 @@ function endWO(doSave){
       applyProgressiveOverload(AWO);
     }
     S.workouts.push(JSON.parse(JSON.stringify(AWO)));
-    if(!AWO.noGym)S.dayIdx=(S.dayIdx||0)+1;
+    if(!AWO.noGym)advanceDay();
     save();
     // Show feedback after state is saved
     if(S.lastOverloadFeedback&&S.lastOverloadFeedback.length){
