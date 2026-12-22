@@ -1080,10 +1080,12 @@ function doSwap(ei,newName){
   if(!ex)return;
   var oldName=ex.n;
   ex.n=newName;
+  delete ex.rir;
   // Reset weight fields since the new exercise likely has a different load —
   // keep reps/structure but clear weights so athlete enters fresh numbers
   ex.sets.forEach(function(s){
     if(s.type!=='dynwu')s.w='';
+    delete s.rng;
     if(isHold(newName))s.r=HOLD_SECS[newName];
     else if(isHold(oldName))s.r=10;
   });
@@ -1300,12 +1302,13 @@ function getProgDaysRaw(){
     // Goal track intensity adjustment (Comp Prep +3%, In-Season -3%)
     var pct=Math.max(50,Math.min(95,t.pct+(isDeload?0:trk.pctAdj)));
     var exName=applyTrackSwap(name);
+    var rg=topRange({n:exName,pct:pct});
     return {
       n:exName,
       wu:wuOverride||t.wu,
       s:t.s, r:t.r, pct:pct, rest:t.rest,
       backoff: (t.bo&&!isDeload)?t.bo:null,
-      note:(isDeload?'DELOAD — ':'')+'STRENGTH — warm-up sets, then 1 top set at '+pct+'% × '+t.r+' reps. Stop with '+(w===10?'3-4':isDeload?'about 3':'1-2')+' reps left in the tank. Work up, hit it, move on.'+(WHY_LIFT[exName]||'')
+      note:(isDeload?'DELOAD — ':'')+'STRENGTH — warm-up sets, then 1 top set at '+(rg?rg.lo+'–'+rg.hi:pct)+'% × '+t.r+' reps. Stop with '+(w===10?'3-4':isDeload?'about 3':'1-2')+' reps left in the tank. Work up, hit it, move on.'+(WHY_LIFT[exName]||'')
     };
   }
 
@@ -1634,7 +1637,7 @@ var S={
   bjjDays:[], bjjLog:[], fatigueLog:[], hardRoll:null, daySwap:null,
   block:1, deload:false, blockStart:0,
   // Progressive overload tracking
-  // pctBump: {exerciseName: +pct} — added on top of the program's weekly %1RM (not on deload/test week)
+  // pctBump: {exerciseName: ±pct, -10 to +10} — added on top of the program's weekly %1RM (not on deload/test week)
   // dpState: {exerciseName: {reps, hitTopTwice, weight}} — double progression state for accessories
   pctBump:{}, dpState:{},
 };
@@ -1873,11 +1876,12 @@ function setReadiness(level,el){
   var out=document.getElementById('td-readiness-out');
   out.style.display='block';
   var decision, color, bg, border, action;
+  var ranged=!curTrack().minimal&&!isDeloadW(wk())&&wk()!==9; // weeks where the top set has a range
 
   if(level===1){
     decision='RECOVERY DAY';
     color='#e88a7d'; bg='rgba(192,57,43,.1)'; border='rgba(192,57,43,.35)';
-    action='Loads reduced ~10% and backoff sets trimmed. Move well, don\'t grind. If a lift feels rough, drop it and roll instead.';
+    action=(ranged?'Top set at the low end of its range. Everything else about 10% lighter, with fewer sets.':'Loads reduced ~10% and backoff sets trimmed.')+' Move well, don\'t grind. If a lift feels rough, drop it and roll instead.';
   } else if(level===2){
     decision='TRAIN AS PROGRAMMED';
     color='#e2bf73'; bg='rgba(212,162,58,.1)'; border='rgba(212,162,58,.35)';
@@ -1885,7 +1889,7 @@ function setReadiness(level,el){
   } else {
     decision='PUSH IT';
     color='#5fd592'; bg='rgba(39,174,96,.1)'; border='rgba(39,174,96,.35)';
-    action='Feeling primed — you can chase the top set hard today. If it moves fast, add a little weight.';
+    action=ranged?'Feeling primed. Your top set is at the high end of its range today.':'Feeling primed — you can chase the top set hard today. If it moves fast, add a little weight.';
   }
 
   out.style.background=bg;
@@ -1934,7 +1938,6 @@ function localDay(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+
 function hardRollAnswer(){ return S.hardRoll&&S.hardRoll.d===localDay()?S.hardRoll.v:null; }
 function lowFatigueRating(){ var f=S.fatigueLog||[],l=f[f.length-1]; return !!l&&l.score<=2; }
 function hardMode(){ return hardRollAnswer()===true||lowFatigueRating(); }
-function topSetMult(){ return Math.min(readinessMult(),hardMode()?0.95:1); }
 function setHardRoll(v){
   S.hardRoll={d:localDay(),v:v};
   save();
@@ -1948,7 +1951,7 @@ function renderHardRoll(){
   if(!hardMode()){out.style.display='none';return;}
   var why=a===true?'You rolled hard today':'You rated your last workout '+S.fatigueLog[S.fatigueLog.length-1].score+' out of 5';
   out.textContent=why+', so today has 1 fewer set per accessory'+(curTrack().minimal?'.':
-    ', 1 fewer back-off set, and a top set '+(readinessMult()<1?'10% lighter (from Beat up).':'5% lighter.'));
+    ', 1 fewer back-off set, and a top set '+(readinessMult()<1?(isDeloadW(wk())||wk()===9?'10% lighter (from Beat up).':'at the low end of its range (from Beat up).'):'5% lighter.'));
   out.style.display='block';
 }
 
@@ -2265,6 +2268,27 @@ function topSetPct(e){
   return Math.min(95,e.pct+bump);
 }
 
+// Top set range: this week's % is the middle of a 5-point range. None on deload / test weeks.
+function topRange(e){
+  var w=wk();
+  if(isDeloadW(w)||w===9)return null;
+  var mid=topSetPct(e);
+  return {lo:mid-2.5,mid:mid,hi:Math.min(95,mid+2.5)};
+}
+// Today's top set %. Beat up = low end, Normal / no pick = middle, Primed = high end, Rolled hard = 5% off.
+// Cuts never stack: Beat up is the low end only, even if Rolled hard is also on.
+function todayTopPct(e){
+  var r=topRange(e),lvl=readinessLevel();
+  if(!r)return topSetPct(e)*Math.min(readinessMult(),hardMode()?0.95:1);
+  if(lvl===1)return r.lo;
+  return (lvl===3?r.hi:r.mid)*(hardMode()?0.95:1);
+}
+function topRangeStr(e){
+  var r=topRange(e),orm=effectiveORM(e.n);
+  if(!r)return '';
+  return (orm?round25(orm*r.lo/100)+'&ndash;'+round25(orm*r.hi/100)+' lb (':'')+r.lo+'&ndash;'+r.hi+'%'+(orm?')':'');
+}
+
 // One expandable row per exercise; warm-up moves grouped into a single row
 // Timed holds (planks) are logged in seconds instead of reps
 var HOLD_SECS={'Plank':30,'Side Plank':30};
@@ -2284,8 +2308,7 @@ function renderTodayPreview(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
   if(blockDone()||day.rest||!day.ex.length)return;
-  var mult=topSetMult();
-  var lvl=readinessLevel();
+  var lvl=readinessLevel(),hard=hardMode();
   var prev=document.getElementById('td-preview');
   var wus=day.ex.filter(function(e){return e.isWarmup;});
   var real=day.ex.filter(function(e){return !e.isWarmup;});
@@ -2298,13 +2321,13 @@ function renderTodayPreview(){
     var orm=effectiveORM(e.n);
     var wStr='';
     if(e.pct&&orm){
-      var pct=topSetPct(e);
-      var base=orm*pct/100;
-      wStr=mult<1?round25(base*mult)+' lb '+(lvl===1?'(recovery)':'(-5%)'):round25(base)+' lb';
+      wStr=round25(orm*todayTopPct(e)/100)+' lb'+(topRange(e)?
+        (lvl===1?' (low end)':hard?' (-5%)':lvl===3?' (high end)':''):
+        (lvl===1?' (recovery)':hard?' (-5%)':''));
     }
     return '<details class="acc"><summary><span style="font-weight:600;">'+String.fromCharCode(65+i)+'. '+e.n+'</span>'+
       '<span class="acc-v">'+(wStr||e.s+'×'+fmtReps(e.n,e.r))+'</span></summary>'+
-      '<div class="acc-b">'+(e.pct?'<span class="tag">Main lift</span>':'')+exDetailLine(e)+(e.note?'<br>'+e.note:'')+'<br>'+demoLink(e.n)+'</div></details>';
+      '<div class="acc-b">'+(e.pct?'<span class="tag">Main lift</span>':'')+exDetailLine(e)+(e.pct&&topRange(e)?'<br>Top set range: '+topRangeStr(e):'')+(e.note?'<br>'+e.note:'')+'<br>'+demoLink(e.n)+'</div></details>';
   }).join('');
   prev.innerHTML=html;
 }
@@ -2410,7 +2433,6 @@ function buildSets(e){
   var pyramidPcts=[0,40,55,70,80];
 
   if(e.pct){
-    var effectivePct=topSetPct(e);
     var wuCount=Math.min(e.wu||4,pyramidPcts.length);
     for(var i=0;i<wuCount;i++){
       var p=pyramidPcts[i];
@@ -2419,8 +2441,8 @@ function buildSets(e){
       sets.push({w:w||'',r:r,done:false,type:'wu',lbl:'W'+(i+1),rest:60});
     }
     sets.push({
-      w:orm?round25(orm*(effectivePct/100)*topSetMult()):'',
-      r:e.r,done:false,type:'top',lbl:'TOP',rir:'',
+      w:orm?round25(orm*todayTopPct(e)/100):'',
+      r:e.r,done:false,type:'top',lbl:'TOP',rir:'',tr:e.r,rng:topRangeStr(e), // tr = target reps
       noOrm:!S.orms[e.n]&&!orm,rest:180
     });
     if(e.backoff){
@@ -2723,15 +2745,25 @@ function renderWO(){
       if(isTop){
         if(s.noOrm&&!s.w)row+='<div class="sub">No 1RM set. Enter the weight you use for this set, or add your 1RM on Home to load it automatically.</div>';
         var cur=(s.rir===''||s.rir==null)?null:+s.rir;
-        row+='<div class="feel-row">'+[['Easy',4],['Solid',2],['Hard',0]].map(function(f){
+        row+='<div class="feel-row">'+[['Easy',4],['Solid',2],['Hard',1],['Maxed',0]].map(function(f){
           return '<button class="feel'+(cur===f[1]?' sel':'')+'" onclick="setFeel('+ei+','+si+','+f[1]+')">'+f[0]+'</button>';
         }).join('')+'</div>'+
-        '<div class="sub">How did the top set feel? Easy = 4+ reps left in the tank, Solid = about 2, Hard = 0&ndash;1.</div>';
+        '<div class="sub">'+(s.rng?'Range: '+s.rng+'. ':'')+'How did it feel? Easy = 4+ reps left, Solid = 2&ndash;3, Hard = 1, Maxed = 0 or missed reps.</div>';
       }
       return row;
     }).join('');
 
-    return '<div class="ex-b">'+head+tips+wuHTML+rows+
+    // Accessories: target reps left + one logged answer per exercise (saved as ex.rir, doesn't change weights)
+    var rirRow='';
+    if(tracksRIR(ex)){
+      var dl=isDeloadW(wk());
+      rirRow='<div class="sub">Target: '+(dl?'3&ndash;4':'1&ndash;2')+' reps left. How many did you have on your last set?</div>'+
+        '<div class="feel-row">'+[0,1,2,3,4].map(function(n){
+          return '<button class="feel'+(ex.rir===n?' sel':'')+'" onclick="setExRIR('+ei+','+n+')">'+n+(n===4?'+':'')+'</button>';
+        }).join('')+'</div>';
+    }
+
+    return '<div class="ex-b">'+head+tips+wuHTML+rows+rirRow+
       '<button class="lnk" onclick="addSet('+ei+')" style="width:100%;padding-top:10px;border-top:1px solid var(--ln);">+ Add set</button>'+
     '</div>';
   }).join('');
@@ -2747,6 +2779,16 @@ function togWU(ei){
   renderWO();
 }
 // Easy / Solid / Hard on the top set → stored as RIR for the overload engine
+// Reps-left logging makes no sense for timed holds, isometrics, or carries
+function tracksRIR(ex){
+  if(ex.isPrimary||ex.isWarmup||isHold(ex.n)||/Isometrics$/.test(ex.n))return false;
+  var lib=EX_LIB.find(function(x){return x.n===ex.n;});
+  return !(lib&&lib.c==='Carry & Grip');
+}
+function setExRIR(ei,n){
+  AWO.ex[ei].rir=n;
+  renderWO();
+}
 function setFeel(ei,si,rir){
   AWO.ex[ei].sets[si].rir=rir;
   renderWO();
@@ -2786,6 +2828,12 @@ function applyProgressiveOverload(savedWorkout){
     // isPrimary flag covers any primary slot even if its exercise was swapped
     var isPrimary=!!ex.isPrimary||PRIMARY_LIFTS.indexOf(ex.n)!==-1;
 
+    // Maxed out (0 reps left) or missed the target reps on the top set → lighter next time
+    var tooHeavy=isPrimary&&ex.sets.some(function(s){
+      if(s.type!=='top'||!s.done)return false;
+      return parseFloat(s.rir)===0||(s.tr&&parseFloat(s.r)<s.tr);
+    });
+
     // ── Auto-update ORM estimate from best set this session ──────
     // For primary lifts, use the actual top set weight as the new ORM
     // if it's higher than what we have. For accessories, use Epley.
@@ -2799,7 +2847,7 @@ function applyProgressiveOverload(savedWorkout){
         // For primary top set: use actual weight as 1RM reference if r<=3
         if(r<=3&&w>(S.orms[ex.n]||0)){
           S.orms[ex.n]=w;
-        } else if(est>(S.orms[ex.n]||0)){
+        } else if(est>(S.orms[ex.n]||0)&&(!tooHeavy||!S.orms[ex.n]||wk()===9)){ // a higher estimate must not cancel the -2.5%
           S.orms[ex.n]=est;
         }
       } else if(!isPrimary&&est>(S.orms[ex.n]||0)){
@@ -2815,22 +2863,21 @@ function applyProgressiveOverload(savedWorkout){
       var topSet=ex.sets.find(function(s){return s.type==='top'&&s.done;});
       if(!topSet)return;
       var loggedRIR=parseFloat(topSet.rir);
-      if(isNaN(loggedRIR))return;
       // Deload and test weeks don't change the bump — easy sets are expected there
       var w=wk();
       if(isDeloadW(w)||w===9)return;
-      var curBump=S.pctBump[ex.n]||0;
-      if(loggedRIR>=(TARGET_RIR+2)){
-        var newBump=Math.min(10,curBump+2);
+      var curBump=S.pctBump[ex.n]||0,newBump=curBump;
+      if(tooHeavy)newBump=Math.max(-10,curBump-2.5);
+      else if(loggedRIR>=(TARGET_RIR+2))newBump=Math.min(10,curBump+2);
+      if(newBump!==curBump){
         S.pctBump[ex.n]=newBump;
-        feedback.push(ex.n+': felt easy, so your top set goes up (+'+newBump+'% total).');
-      } else {
-        if(curBump){
-          feedback.push(ex.n+': holding at +'+curBump+'% above program');
-        }
+        feedback.push(ex.n+(tooHeavy?': maxed out or missed reps, so your next top set drops 2.5%':': felt easy, so your next top set goes up '+(newBump-curBump)+'%')+
+          ' ('+(newBump>0?'+':'')+newBump+'% vs the program).');
+      } else if(curBump){
+        feedback.push(ex.n+': holding at '+(curBump>0?'+':'')+curBump+'% vs the program');
       }
     } else {
-      if(wk()===10)return; // post-test deload is light on purpose; Block 2 resumes from the pre-deload weights
+      if(isDeloadW(wk()))return; // deloads are light on purpose; the next week resumes from the pre-deload weights
       var workSets=ex.sets.filter(function(s){return (s.type==='work'||s.type==='bo')&&s.done;});
       if(!workSets.length)return;
       var dp=S.dpState[ex.n];
