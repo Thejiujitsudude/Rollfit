@@ -1085,7 +1085,7 @@ function doSwap(ei,newName){
   // keep reps/structure but clear weights so athlete enters fresh numbers
   ex.sets.forEach(function(s){
     if(s.type!=='dynwu')s.w='';
-    delete s.rng;
+    delete s.rng;delete s.light;
     if(isHold(newName))s.r=HOLD_SECS[newName];
     else if(isHold(oldName))s.r=10;
   });
@@ -2478,12 +2478,14 @@ function buildSets(e){
       if(lastW>0)targetW=lastW;
     }
     // Apply recovery reduction to accessory weights too
-    if(recoveryMode&&targetW){targetW=round25(parseFloat(targetW)*rmult);}
+    var light=!!(recoveryMode&&targetW); // Beat up weight: applyProgressiveOverload must not save it as the new normal
+    if(light){targetW=round25(parseFloat(targetW)*rmult);}
     // On recovery days, drop one set from accessories (min 2)
     var accSets=trimVolume?Math.min(e.s,Math.max(2,e.s-1)):e.s; // a trim never adds a set
     if(e.wu){sets.push({w:targetW,r:targetReps,done:false,type:'wu',lbl:'W1'});}
     for(var k=0;k<accSets;k++){
       sets.push({w:targetW,r:targetReps,done:false,type:'work',lbl:''+(k+1)});
+      if(light)sets[sets.length-1].light=true;
     }
   }
   return sets;
@@ -2878,6 +2880,7 @@ function applyProgressiveOverload(savedWorkout){
       }
     } else {
       if(isDeloadW(wk()))return; // deloads are light on purpose; the next week resumes from the pre-deload weights
+      if(ex.sets.some(function(s){return s.light;}))return; // same for a Beat up day's reduced weights
       var workSets=ex.sets.filter(function(s){return (s.type==='work'||s.type==='bo')&&s.done;});
       if(!workSets.length)return;
       var dp=S.dpState[ex.n];
