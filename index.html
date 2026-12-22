@@ -377,6 +377,14 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   </label>
 
   <!-- READINESS CHECK (shows on lift days before workout) -->
+  <!-- Optional: usual BJJ days. Nothing picked = no heavy-day warning -->
+  <details class="card" id="td-bjjdays">
+    <summary style="cursor:pointer;list-style:none;font-size:var(--sm);font-weight:700;color:var(--mu);">My BJJ days (optional) <span id="td-bjjdays-v" style="font-weight:400;"></span></summary>
+    <div style="font-size:var(--xs);color:var(--mu);margin:var(--g2) 0 var(--g3);">Tap the days you usually roll. We'll warn you if a heavy hinge or squat lands on one.</div>
+    <div class="chip-row" id="td-bjjdays-chips"></div>
+  </details>
+  <div class="card" id="td-heavy" style="display:none;border-color:var(--redb);"></div>
+
   <!-- Injury rebuild: tap a sore area, the program works around it until cleared -->
   <div class="card" id="td-inj">
     <div style="font-weight:800;font-size:var(--sm);">Something off today?</div>
@@ -394,6 +402,12 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
       <button class="chip" data-rd="3" onclick="setReadiness(3,this)" style="flex:1;justify-content:center;">Primed</button>
     </div>
     <div id="td-readiness-out" style="display:none;border-radius:var(--rs);padding:var(--g3) var(--g4);font-size:var(--sm);line-height:1.6;"></div>
+    <div style="display:flex;align-items:center;gap:var(--g2);margin-top:var(--g3);">
+      <span style="flex:1;font-size:var(--sm);font-weight:700;">Rolled hard today?</span>
+      <button class="feel" id="td-hard-y" onclick="setHardRoll(true)" style="flex:0 0 64px;">Yes</button>
+      <button class="feel" id="td-hard-n" onclick="setHardRoll(false)" style="flex:0 0 64px;">No</button>
+    </div>
+    <div id="td-hard-out" style="display:none;font-size:var(--xs);color:var(--mu);margin-top:var(--g2);line-height:1.5;"></div>
   </div>
 
   <button class="btn btn-p" id="td-start-btn" onclick="startWorkout()" style="margin-bottom:var(--g2);">Start Workout</button>
@@ -1507,6 +1521,9 @@ function getProgDays(){
       return out;
     })});
   });
+  // Day swap chosen from the heavy-day warning (still exactly 7 days)
+  var sw=activeDaySwap();
+  if(sw){var tmp=built[sw.a];built[sw.a]=built[sw.b];built[sw.b]=tmp;}
   // 5. INJURY REBUILD — swap or drop anything that loads a sore area
   var areas=activeInj();
   return areas.length?built.map(function(d){return (d.rest||!d.ex)?d:injRebuildDay(d,areas);}):built;
@@ -1597,7 +1614,7 @@ var S={
   onboarded:false, name:'Athlete', daysPerWeek:3, track:'inseason',
   belt:'white', stripes:0, xp:0, lastSessXP:0,
   dayIdx:0, orms:{}, prs:{}, workouts:[], startDate:null, lastLogin:null,
-  bjjDays:[], bjjLog:[], fatigueLog:[],
+  bjjDays:[], bjjLog:[], fatigueLog:[], hardRoll:null, daySwap:null,
   // Progressive overload tracking
   // pctBump: {exerciseName: +pct} — added on top of the program's weekly %1RM (not on deload/test week)
   // dpState: {exerciseName: {reps, hitTopTwice, weight}} — double progression state for accessories
@@ -1859,6 +1876,7 @@ function setReadiness(level,el){
     '<div style="color:var(--mu);">'+action+'</div>';
 
   // Re-render preview so weights reflect the readiness adjustment
+  renderHardRoll();
   renderTodayPreview();
 }
 
@@ -1888,6 +1906,89 @@ function syncBJJSwitches(){
   document.querySelectorAll('.bjj-sub').forEach(function(x){
     x.textContent=on?'On: today\'s lift has fewer back-off and accessory sets. Same weights.':'Rolling today? Turn this on and we\'ll trim your lift so you\'re fresh for the mat.';
   });
+}
+
+// ── BJJ-AWARE AUTO-ADJUST ──────────────────────────────────────
+// "Rolled hard today?" = yes, OR the latest post-workout rating was 1-2:
+// 1 fewer back-off set, 1 fewer set per accessory (min 2), top set -5%.
+// Never stacks: the "Jiu-jitsu today" set cut is the same cut, and Beat up's -10% replaces the -5%.
+function localDay(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function hardRollAnswer(){ return S.hardRoll&&S.hardRoll.d===localDay()?S.hardRoll.v:null; }
+function lowFatigueRating(){ var f=S.fatigueLog||[],l=f[f.length-1]; return !!l&&l.score<=2; }
+function hardMode(){ return hardRollAnswer()===true||lowFatigueRating(); }
+function topSetMult(){ return Math.min(readinessMult(),hardMode()?0.95:1); }
+function setHardRoll(v){
+  S.hardRoll={d:localDay(),v:v};
+  save();
+  renderHardRoll();
+  renderTodayPreview();
+}
+function renderHardRoll(){
+  var a=hardRollAnswer(),out=document.getElementById('td-hard-out');
+  document.getElementById('td-hard-y').classList.toggle('sel',a===true);
+  document.getElementById('td-hard-n').classList.toggle('sel',a===false);
+  if(!hardMode()){out.style.display='none';return;}
+  var why=a===true?'You rolled hard today':'You rated your last workout '+S.fatigueLog[S.fatigueLog.length-1].score+' out of 5';
+  out.textContent=why+', so today has 1 fewer set per accessory'+(curTrack().minimal?'.':
+    ', 1 fewer back-off set, and a top set '+(readinessMult()<1?'10% lighter (from Beat up).':'5% lighter.'));
+  out.style.display='block';
+}
+
+// Usual BJJ days (optional) + heavy-day warning
+var WEEKDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function toggleBJJDay(d){
+  var cur=S.bjjDays||[];
+  S.bjjDays=cur.indexOf(d)!==-1?cur.filter(function(x){return x!==d;}):cur.concat([d]);
+  save();
+  renderBJJDays();
+  renderHeavyWarn();
+}
+function renderBJJDays(){
+  var order=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],cur=S.bjjDays||[];
+  document.getElementById('td-bjjdays-v').textContent=order.filter(function(d){return cur.indexOf(d)!==-1;}).join(', ');
+  document.getElementById('td-bjjdays-chips').innerHTML=order.map(function(d){
+    return '<button class="chip'+(cur.indexOf(d)!==-1?' sel':'')+'" onclick="toggleBJJDay(\''+d+'\')">'+d+'</button>';
+  }).join('');
+}
+function isHeavyDay(day){
+  return !day.rest&&day.ex.some(function(e){return e.pct&&(e.n==='Trap Bar Deadlift'||e.n==='Zercher Squat');});
+}
+// S.daySwap trades two days inside one program week; it expires with that week
+function activeDaySwap(){
+  var x=S.daySwap;
+  return x&&wk()!==9&&x.week===Math.floor((S.dayIdx||0)/7)&&x.plan===S.daysPerWeek?x:null;
+}
+function nextUpperIdx(days,cur){
+  if(wk()===9)return -1;
+  for(var i=cur+1;i<days.length;i++)if(!days[i].rest&&days[i].name.indexOf('Pull + Press')!==-1)return i;
+  return -1;
+}
+function swapHeavyDay(){
+  if(AWO)return;
+  var cur=S.dayIdx%7,j=nextUpperIdx(getProgDays(),cur);
+  if(j<0)return;
+  S.daySwap={week:Math.floor((S.dayIdx||0)/7),plan:S.daysPerWeek,a:cur,b:j};
+  save();
+  renderToday();
+}
+function undoDaySwap(){ if(AWO)return; S.daySwap=null; save(); renderToday(); }
+function renderHeavyWarn(){
+  var el=document.getElementById('td-heavy'),days=getProgDays(),cur=S.dayIdx%days.length,day=days[cur];
+  var sw=activeDaySwap(),wd=WEEKDAYS[new Date().getDay()];
+  el.style.display='none';
+  if(sw&&sw.a===cur){
+    el.innerHTML='<div style="font-size:var(--sm);">Swapped: <strong>'+days[sw.b].name+'</strong> moves later this week.</div>'+
+      (AWO?'':'<button class="lnk" onclick="undoDaySwap()" style="color:var(--red);padding:var(--g2) 0 0;">Undo swap</button>');
+    el.style.display='';
+    return;
+  }
+  if((S.bjjDays||[]).indexOf(wd)===-1||!isHeavyDay(day))return;
+  var j=nextUpperIdx(days,cur);
+  el.innerHTML='<div style="font-weight:800;font-size:var(--sm);">Heavy '+(day.ex.some(function(e){return e.pct&&e.n==='Zercher Squat';})?'squat':'hinge')+' on a BJJ day</div>'+
+    '<div style="font-size:var(--xs);color:var(--mu);margin-top:2px;line-height:1.5;">You usually roll on '+wd+'. '+
+      (j>=0?'Want to do your next upper day instead?':'There\'s no upper day left to swap with this week, so go easier or lift well before class.')+'</div>'+
+    (j>=0&&!AWO?'<button class="btn btn-s" onclick="swapHeavyDay()" style="margin-top:var(--g3);">Swap with '+days[j].name+'</button>':'');
+  el.style.display='';
 }
 
 // ── FATIGUE SLIDER ──────────────────────────────────────────────
@@ -2007,6 +2108,9 @@ function renderToday(){
   startBtn.style.display=day.rest?'none':'';
   renderInjCard(day);
   syncBJJSwitches();
+  renderBJJDays();
+  renderHeavyWarn();
+  renderHardRoll();
   document.getElementById('td-purpose').textContent=day.rest?'No lifting today. Roll, drill, or rest, then mark the day done.':
     curTrack().minimal?'Tell us how you feel, then tap Start. No equipment needed.':'Tell us how you feel, then tap Start. Your weights are already loaded.';
   document.getElementById('td-nogym-btn').style.display=(day.rest||curTrack().minimal)?'none':'';
@@ -2099,7 +2203,7 @@ function renderTodayPreview(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
   if(day.rest||!day.ex.length)return;
-  var mult=readinessMult();
+  var mult=topSetMult();
   var lvl=readinessLevel();
   var prev=document.getElementById('td-preview');
   var wus=day.ex.filter(function(e){return e.isWarmup;});
@@ -2115,7 +2219,7 @@ function renderTodayPreview(){
     if(e.pct&&orm){
       var pct=topSetPct(e);
       var base=orm*pct/100;
-      wStr=(lvl===1&&mult<1)?round25(base*mult)+' lb (recovery)':round25(base)+' lb';
+      wStr=mult<1?round25(base*mult)+' lb '+(lvl===1?'(recovery)':'(-5%)'):round25(base)+' lb';
     }
     return '<details class="acc"><summary><span style="font-weight:600;">'+String.fromCharCode(65+i)+'. '+e.n+'</span>'+
       '<span class="acc-v">'+(wStr||e.s+'×'+fmtReps(e.n,e.r))+'</span></summary>'+
@@ -2201,7 +2305,7 @@ function buildSets(e){
   // Readiness multiplier — recovery day reduces loads ~10%
   var rmult=readinessMult();
   var recoveryMode=readinessLevel()===1;
-  var trimVolume=recoveryMode||bjjToday(); // beat-up OR rolling today → fewer sets
+  var trimVolume=recoveryMode||bjjToday()||hardMode(); // beat-up, rolling today, or rolled hard → fewer sets (one cut, never stacked)
   // Get ORM — first check manually set, then auto-estimate from best logged set
   var orm=effectiveORM(e.n);
   if(!orm){
@@ -2234,7 +2338,7 @@ function buildSets(e){
       sets.push({w:w||'',r:r,done:false,type:'wu',lbl:'W'+(i+1),rest:60});
     }
     sets.push({
-      w:orm?round25(orm*(effectivePct/100)*rmult):'',
+      w:orm?round25(orm*(effectivePct/100)*topSetMult()):'',
       r:e.r,done:false,type:'top',lbl:'TOP',rir:'',
       noOrm:!S.orms[e.n]&&!orm,rest:180
     });
