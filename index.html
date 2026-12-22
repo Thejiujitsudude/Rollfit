@@ -1641,7 +1641,7 @@ var S={
 function saveLocal(){ try{localStorage.setItem('rs5',JSON.stringify(S));}catch(e){} }
 function save(){ S._ts=Date.now(); saveLocal(); queueSync(); }
 function load(){ try{var d=localStorage.getItem('rs5');if(d)S=Object.assign({},S,JSON.parse(d));}catch(e){} }
-function td(){ return new Date().toISOString().split('T')[0]; }
+function td(){ var d=new Date(),p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); } // phone's local date, rolls over at local midnight
 function round25(n){ return Math.round(n/2.5)*2.5; }
 
 // ── BELT CANVAS ────────────────────────────────────────────────

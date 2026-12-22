@@ -87,7 +87,7 @@ Primary top 180s · backoff 120s · primary warmup 60s · compound accessories 9
 - Bodyweight only: Prone Y-T-W Raises fill the Face Pull slot (last). The Pallof slot becomes **Side Plank** on squat/press days and **Shoulder Taps** on pull/lunge days (`getProgDays`). Gym program core is unchanged; Plank / Side Plank / Shoulder Taps are swap options.
 
 ## Known quirks
-- `td()` is a UTC date, so readiness and "Jiu-jitsu today" roll over in the US evening. New per-day state should use `localDay()`.
+- `td()` is the phone's local date (YYYY-MM-DD); per-day state resets at local midnight.
 - Kettlebell Swing is categorized "Warmup" in EX_LIB but functions as a hinge.
 - `AV` table rest column is stale and ignored; only its sets/reps are used.
 
