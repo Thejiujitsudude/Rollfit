@@ -461,7 +461,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
       <div class="clbl">NEW 1RMs</div>
       <div id="block-orm-list" style="margin-bottom:var(--g4);"></div>
       <div style="background:var(--sf2);border-radius:var(--rs);padding:var(--g3) var(--g4);margin-bottom:var(--g5);font-size:var(--xs);color:var(--mu);line-height:1.6;">
-        Filled in with your week 10 test or your current 1RM, whichever is higher. Change any number that looks off.
+        Filled in with your week 10 test, even if it's lower, so your next block starts at the right weight. No test logged? We keep your current 1RM. Change any number that looks off.
       </div>
     </div>
     <button class="btn btn-p" onclick="acceptBlock()" style="margin-bottom:var(--g2);">Accept &amp; Start Deload Week</button>
@@ -1836,7 +1836,7 @@ function renderHome(){
 }
 
 // ── BLOCK COMPLETE → DELOAD WEEK → NEXT BLOCK ──────────────────
-// Best week 10 test this block: a true single counts as-is, 2+ reps use the Epley estimate
+// Best week 10 test this block (the top set or any single added after it): a true single counts as-is, 2+ reps use the Epley estimate
 function testedORM(n){
   var best=0;
   (S.workouts||[]).slice(S.blockStart||0).forEach(function(wo){
@@ -1845,7 +1845,7 @@ function testedORM(n){
       if(ex.n!==n)return;
       ex.sets.forEach(function(x){
         var w=parseFloat(x.w)||0,r=parseFloat(x.r)||0;
-        if(x.done&&x.type==='top'&&w>0&&r>0)best=Math.max(best,r===1?w:round25(w*(1+r/30)));
+        if(x.done&&x.type!=='wu'&&w>0&&r>0)best=Math.max(best,r===1?w:round25(w*(1+r/30)));
       });
     });
   });
@@ -1860,7 +1860,7 @@ function openBlockDone(){
     var cur=S.orms[n]||0,t=testedORM(n);
     return '<div style="margin-bottom:var(--g3);"><div style="font-size:var(--xs);color:var(--mu);margin-bottom:4px;">'+n+
       ' &middot; tested '+(t?t+' lb':'—')+' &middot; current '+(cur?cur+' lb':'—')+'</div>'+
-      '<input class="si" data-block-orm="'+n+'" type="number" inputmode="decimal" value="'+(Math.max(cur,t)||'')+'" placeholder="lb" style="border-radius:var(--rs);padding:11px var(--g4);width:100%;text-align:left;"></div>';
+      '<input class="si" data-block-orm="'+n+'" type="number" inputmode="decimal" value="'+(t||cur||'')+'" placeholder="lb" style="border-radius:var(--rs);padding:11px var(--g4);width:100%;text-align:left;"></div>';
   }).join('');
   openOv('ov-block-done');
 }
