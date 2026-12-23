@@ -19,6 +19,11 @@ Grappler (BJJ) strength training web app. Single self-contained `index.html` (~2
 - Has ADHD: answer first, short bullets, bold key terms, micro-steps, one question at a time.
 - Direct, no hype. Show exact code changes.
 
+## Research standard (owner rule, Dec 2026)
+- Never rest a training claim on one study. Search PubMed **and** other sources (web search, Europe PMC, Google Scholar-type indexes when reachable), aim for 2+ independent peer-reviewed sources, and look for studies that disagree.
+- Label each claim Solid / Mixed / Thin, link every source, and say when only an abstract was read. Never say "no research exists"; say where you looked.
+- Log it in `docs/research.md` and check that file first.
+
 ## Hard rules (do not break)
 These apply to **Roll Fit's own program and its suggestions**. Exercises a user keeps from their own plan are allowed even if they break these (e.g. curls); the app may offer a swap but never forces it.
 
