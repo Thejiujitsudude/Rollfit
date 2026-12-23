@@ -65,9 +65,9 @@ This maps directly onto the parked **goal picker**:
 
 - Build-up weeks → **mid-block lighter "technique week"** → build again → **max test** → **full deload** before the next block.
 - **Max test options:**
-  - **Strength-focused:** heavy single (current Week 9).
+  - **Strength-focused:** heavy single (current Week 10).
   - **Muscle-focused:** a **rep-max test** (as many good reps as possible at a set weight), converted to an estimated 1RM. This is safer and more relevant for size. **Add later.**
-- **Current app:** Week 6 deload, Week 9 test. **Gap:** add a full deload week after the test and a rep-max option.
+- **Current app:** Week 6 semi-deload, Week 10 test, Week 11 full deload. **Gap:** a rep-max option.
 
 ## 10. Finding a 1RM without maxing out
 
@@ -90,12 +90,12 @@ This maps directly onto the parked **goal picker**:
 | Reps-left-in-tank effort (Easy / Solid / Hard) | ✅ In app |
 | Double progression on accessories | ✅ In app |
 | Easy top set → heavier next time | ✅ In app |
-| Mid-block deload, test week | ✅ In app |
+| 11-week block: semi-deload week 6, max test week 10, full deload week 11 | ✅ In app |
 | Each pattern ~2×/week | ✅ In app |
 | Readiness + "Jiu-jitsu today" adjustments | Removed (owner decision): people self-adjust |
 | Intensity **ranges** instead of one fixed % | Later |
-| **Alternating strength / muscle weeks** | Later (with the goal picker) |
+| **Alternating heavy / light weeks** (full body / upper-lower) | ✅ In app |
 | Weekly set targets per muscle (8–14 for grapplers) | Later |
-| Rep-max test option + full deload after the test | Later |
+| Rep-max test option | Later |
 | Optional catch-up day | Later |
 | Conditioning | Later (separate framework) |

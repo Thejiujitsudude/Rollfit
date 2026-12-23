@@ -172,7 +172,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
     <div style="padding-top:6vh;margin-bottom:var(--g5);">
       <div style="color:var(--red);font-size:var(--sm);font-weight:800;letter-spacing:.08em;margin-bottom:var(--g3);">ROLL FIT</div>
       <h1 style="font-size:2.2rem;line-height:1.1;margin-bottom:var(--g3);">Build strength and muscle for the mats.</h1>
-      <div style="color:var(--mu);font-size:var(--md);margin-bottom:var(--g5);line-height:1.5;">A lifting program made for grapplers. 2&ndash;5 sessions a week that fit around your jiu-jitsu.</div>
+      <div style="color:var(--mu);font-size:var(--md);margin-bottom:var(--g5);line-height:1.5;">A lifting program made for grapplers. 2&ndash;5 sessions a week that fit around your mat time.</div>
 
       <div class="pv" aria-label="Example of a Roll Fit workout">
         <div class="pv-h">TODAY &middot; HINGE + PULL</div>
@@ -183,7 +183,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
       </div>
 
       <div class="ng">
-        <div><div class="n">9 weeks</div><div class="l">per strength block</div></div>
+        <div><div class="n">11 weeks</div><div class="l">per strength block</div></div>
         <div><div class="n">2&ndash;5</div><div class="l">sessions a week</div></div>
         <div><div class="n">45&ndash;60</div><div class="l">minutes a session</div></div>
         <div><div class="n">3</div><div class="l">main lifts picked for grappling</div></div>
@@ -201,9 +201,9 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
         <summary><span style="font-weight:700;">Why Roll Fit</span></summary>
         <div class="acc-b">
           <strong style="color:var(--txt);">Built for grapplers, not bodybuilders.</strong> Every session trains what you use on the mat: hip drive, pulling, grip, and a strong trunk.<br>
-          <strong style="color:var(--txt);">Lifts chosen for jiu-jitsu.</strong> Trap bar deadlift, Zercher squat and dumbbell bench build real strength while going easier on the back and shoulders that rolling beats up.<br>
-          <strong style="color:var(--txt);">Fits around your training.</strong> Rolled today? Flip one switch and your lift gets trimmed so you're not wrecked for class.<br>
-          <strong style="color:var(--txt);">No guesswork.</strong> A 9-week plan builds up, backs off, then tests your new max, and sets your weights for you.
+          <strong style="color:var(--txt);">Lifts chosen for grapplers.</strong> Trap bar deadlift, Zercher squat and dumbbell bench build real strength while going easier on the back and shoulders that grappling beats up. Prefer another lift? Swap it.<br>
+          <strong style="color:var(--txt);">Fits around your training.</strong> Add your mat days and we'll warn you when a heavy leg day lands on one.<br>
+          <strong style="color:var(--txt);">No guesswork.</strong> An 11-week plan alternates heavy and light weeks, tests your new max, then gives you an easy week.
         </div>
       </details>
     </div>
@@ -357,8 +357,8 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
 
   <!-- Optional: usual BJJ days. Nothing picked = no heavy-day warning -->
   <details class="card" id="td-bjjdays">
-    <summary style="cursor:pointer;list-style:none;font-size:var(--sm);font-weight:700;color:var(--mu);">My BJJ days (optional) <span id="td-bjjdays-v" style="font-weight:400;"></span></summary>
-    <div style="font-size:var(--xs);color:var(--mu);margin:var(--g2) 0 var(--g3);">Tap the days you usually roll. We'll warn you if a heavy hinge or squat lands on one.</div>
+    <summary style="cursor:pointer;list-style:none;font-size:var(--sm);font-weight:700;color:var(--mu);">My mat days (optional) <span id="td-bjjdays-v" style="font-weight:400;"></span></summary>
+    <div style="font-size:var(--xs);color:var(--mu);margin:var(--g2) 0 var(--g3);">Tap the days you usually train on the mat. We'll warn you if a heavy hinge or squat lands on one.</div>
     <div class="chip-row" id="td-bjjdays-chips"></div>
   </details>
   <div class="card" id="td-heavy" style="display:none;border-color:var(--redb);"></div>
@@ -393,11 +393,12 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
 <!-- PROGRAM -->
 <section class="scr" id="scr-program">
   <div style="padding:var(--g5) 0 var(--g2);">
-    <div style="color:var(--red);font-size:var(--sm);font-weight:700;" id="prog-week-lbl">WEEK 1 OF 9</div>
+    <div style="color:var(--red);font-size:var(--sm);font-weight:700;" id="prog-week-lbl">WEEK 1 OF 11</div>
     <h1 style="font-size:1.4rem;margin-top:2px;">Your Week</h1>
-    <div class="purpose">Every session this week. Tap a day to see its exercises.</div>
+    <div class="purpose" id="prog-purpose">Every session this week. Tap a day to see its exercises.</div>
   </div>
   <div id="prog-days"></div>
+  <div class="card" id="prog-swaps" style="display:none;"></div>
 </section>
 
 <!-- PROGRESS -->
@@ -460,7 +461,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
       <div class="clbl">NEW 1RMs</div>
       <div id="block-orm-list" style="margin-bottom:var(--g4);"></div>
       <div style="background:var(--sf2);border-radius:var(--rs);padding:var(--g3) var(--g4);margin-bottom:var(--g5);font-size:var(--xs);color:var(--mu);line-height:1.6;">
-        Filled in with your week 9 test or your current 1RM, whichever is higher. Change any number that looks off.
+        Filled in with your week 10 test or your current 1RM, whichever is higher. Change any number that looks off.
       </div>
     </div>
     <button class="btn btn-p" onclick="acceptBlock()" style="margin-bottom:var(--g2);">Accept &amp; Start Deload Week</button>
@@ -538,7 +539,8 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   <div class="sh">
     <div class="hnd"></div>
     <div style="font-size:1.1rem;font-weight:900;margin-bottom:4px;">Swap Exercise</div>
-    <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g4);">Replacing <strong style="color:var(--txt);" id="swap-original"></strong> — no equipment, injury, or gym doesn't have it? Pick a substitute.</div>
+    <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g4);">Replacing <strong style="color:var(--txt);" id="swap-original"></strong> with something you'd rather do.</div>
+    <div id="swap-keep"></div>
     <div id="swap-body"></div>
     <button class="btn btn-g" onclick="closeOv('ov-swap')" style="margin-top:var(--g4);">Cancel</button>
   </div>
@@ -595,107 +597,109 @@ const BELTS=[
 const EX_LIB=[
   // WARMUP / PLYOMETRIC — explosive, always opens session
   {n:'Box Jump',              c:'Warmup',         note:'Explosive leg power. Full reset between reps. 3-5 reps only.'},
-  {n:'Broad Jump',            c:'Warmup',         note:'Horizontal explosion — closing distance on takedown shots. Full reset each rep.'},
+  {n:'Broad Jump',            c:'Warmup',         note:'Jump forward as far as you can and stick the landing. Full reset each rep.'},
   {n:'Depth Jump',            c:'Warmup',         note:'Reactive plyometric. Lower joint stress than box jump, similar power carryover.'},
   {n:'Kettlebell Swing',      c:'Warmup',         note:'Ballistic hip extension. Power not cardio — reset each rep.'},
-  {n:'Single-Arm KB Swing',   c:'Warmup',         note:'KB swing + grip + anti-rotation. Closer to scramble demands than two-hand.'},
-  {n:'Medicine Ball Rotational Slam',c:'Warmup',  note:'THE grappler power gap-filler. Explosive rotational force for sweeps, throws, scrambles.'},
-  {n:'Medicine Ball Slam',    c:'Warmup',         note:'Vertical explosive power — top-to-bottom slam from guard passes. Full-body.'},
+  {n:'Single-Arm KB Swing',   c:'Warmup',         note:'Swing with one hand. Hip power plus grip, and your trunk has to stop you twisting.'},
+  {n:'Medicine Ball Rotational Slam',c:'Warmup',  note:'Explosive rotational power. Turn through your hips, not just your arms.'},
+  {n:'Medicine Ball Slam',    c:'Warmup',         note:'Full-body power. Reach tall, then slam the ball straight down.'},
 
-  // HINGE — posterior chain, takedowns, bridging, sprawls
-  {n:'Trap Bar Deadlift',     c:'Hinge',          note:'King of grappling lifts. Neutral grip, spine-friendly, full posterior chain.'},
+  // HINGE — posterior chain
+  {n:'Trap Bar Deadlift',     c:'Hinge',          note:'Neutral grip, back flat, push the floor away. Works legs, hips and back.'},
   {n:'Sumo Deadlift',         c:'Hinge',          note:'Wider stance, more quad/hip. Good trap bar substitute when unavailable.'},
   {n:'Conventional Deadlift', c:'Hinge',          note:'Straight-bar pull. More lower-back demand than trap bar — brace hard.'},
   {n:'Dumbbell RDL',          c:'Hinge',          note:'Hamstring/glute hinge with dumbbells. No barbell needed — travel/home friendly.'},
-  {n:'Romanian Deadlift',     c:'Hinge',          note:'Hamstring + glute endurance. Slow eccentric. Essential for sprawl defense.'},
-  {n:'Barbell Hip Thrust',    c:'Hinge',          note:'Explosive hip drive for guard escapes and bridge-outs from bottom.'},
-  {n:'Single-Leg Glute Bridge',c:'Hinge',         note:'Unilateral glute/hamstring. Bodyweight bridge power — no equipment needed.'},
-  {n:'Single-Leg RDL',        c:'Hinge',          note:'Unilateral hinge stability. Trains scramble positions one side at a time.'},
-  {n:'Nordic Curl',           c:'Hinge',          note:'Eccentric hamstring durability. Protects against heel hooks and leg locks.'},
+  {n:'Romanian Deadlift',     c:'Hinge',          note:'Hamstrings, glutes and lower back. Push your hips back, soft knees, lower slowly.'},
+  {n:'Barbell Hip Thrust',    c:'Hinge',          note:'Glutes and hip drive. Pause for 1 second at the top.'},
+  {n:'Single-Leg Glute Bridge',c:'Hinge',         note:'Glutes and hamstrings, one leg at a time. No equipment needed.'},
+  {n:'Single-Leg RDL',        c:'Hinge',          note:'One-leg hinge. Hips square, back flat, move slowly. Builds hamstrings and balance.'},
+  {n:'Nordic Curl',           c:'Hinge',          note:'Kneel with your feet held down and lower yourself as slowly as you can. Hamstrings at the knee.'},
 
-  // SQUAT — leg drive, level changes, scrambles
-  {n:'Zercher Squat',         c:'Squat',          note:'Bar in elbow crooks = clinch position. Core + upper back engaged throughout.'},
+  // SQUAT — leg drive
+  {n:'Zercher Squat',         c:'Squat',          note:'Bar in your elbow crooks, chest tall. Works legs, core and upper back.'},
   {n:'Front Squat',           c:'Squat',          note:'Anterior-loaded, core-engaged, less lower-back shear. Strong Zercher substitute.'},
   {n:'Back Squat',            c:'Squat',          note:'Classic bilateral squat. Heaviest loadable leg strength option.'},
-  {n:'Zercher Lunge',         c:'Squat',          note:'Zercher position + lunge = unilateral clinch strength. Trains each leg independently.'},
-  {n:'Bulgarian Split Squat', c:'Squat',          note:'Best unilateral leg exercise for grapplers. Controlled descent, drive through front heel.'},
+  {n:'Zercher Lunge',         c:'Squat',          note:'Bar in your elbow crooks, one leg at a time. Legs, core and upper back.'},
+  {n:'Bulgarian Split Squat', c:'Squat',          note:'Rear foot up, one leg at a time. Controlled descent, drive through the front heel.'},
   {n:'Reverse Lunge',         c:'Squat',          note:'Knee-friendly unilateral squat. Good Bulgarian split squat substitute.'},
   {n:'Step-Up',               c:'Squat',          note:'Single-leg explosiveness and balance. Drive through the top foot.'},
-  {n:'Cossack Squat',         c:'Squat',          note:'Lateral hip mobility + strength. Base changes and leg entanglement defense.'},
-  {n:'Weighted Lunge',        c:'Squat',          note:'Leg strength + gait pattern. Builds explosiveness for blast doubles and shots.'},
+  {n:'Cossack Squat',         c:'Squat',          note:'Side-to-side squat. Hip mobility, inner thigh and leg strength.'},
+  {n:'Weighted Lunge',        c:'Squat',          note:'Leg strength one side at a time. Long step, torso tall.'},
   {n:'Goblet Squat',          c:'Squat',          note:'Accessible squat pattern with core stability. Good alternative to Zercher.'},
 
   // VERTICAL PULL — lats, biceps, grip
-  {n:'Pull-Ups',              c:'Vertical Pull',  note:'#1 upper body exercise for grapplers. Add weight when easy. Full hang each rep.'},
-  {n:'Chin-Ups',              c:'Vertical Pull',  note:'Supinated grip hits biceps harder — direct submission finishing strength.'},
-  {n:'Towel Pull-Ups',        c:'Vertical Pull',  note:'Simulates gi/no-gi grip under load. Grip fails before muscles — great burnout.'},
-  {n:'Rope Climb',            c:'Vertical Pull',  note:'Grip + pulling endurance. Gold-standard grappling conditioner if available.'},
+  {n:'Pull-Ups',              c:'Vertical Pull',  note:'Full hang each rep. Add weight when reps feel easy.'},
+  {n:'Chin-Ups',              c:'Vertical Pull',  note:'Palms facing you. Lats plus more biceps. Full hang each rep.'},
+  {n:'Towel Pull-Ups',        c:'Vertical Pull',  note:'Hang two towels over the bar and pull. Grip usually gives out first.'},
+  {n:'Rope Climb',            c:'Vertical Pull',  note:'Grip and pulling endurance. Great if your gym has a rope.'},
   {n:'Assisted Pull-Ups',     c:'Vertical Pull',  note:'Banded/machine assist. Regression to build toward full pull-ups.'},
-  {n:'Lat Pulldown',          c:'Vertical Pull',  note:'Lat volume builder. Guard retention strength from knees.'},
-  {n:'Straight Arm Pulldown', c:'Vertical Pull',  note:'Isolates lats fully. Builds heavy hands for snapping opponents down.'},
+  {n:'Lat Pulldown',          c:'Vertical Pull',  note:'Builds the lats. Pull to your upper chest and control the way up.'},
+  {n:'Straight Arm Pulldown', c:'Vertical Pull',  note:'Isolates the lats. Arms straight, pull the bar down to your thighs.'},
 
-  // HORIZONTAL PULL — back thickness, clinch, top pressure
-  {n:'Barbell Row',           c:'Horizontal Pull',note:'Compound back builder. Pulling opponents into takedown positions.'},
+  // HORIZONTAL PULL — back thickness
+  {n:'Barbell Row',           c:'Horizontal Pull',note:'Upper and lower back. Hinge over, flat back, pull to your stomach.'},
   {n:'Pendlay Row',           c:'Horizontal Pull',note:'Explosive row from the floor each rep. Powerful pulling strength.'},
   {n:'T-Bar Row',             c:'Horizontal Pull',note:'Heavy supported row. Back thickness with neutral grip options.'},
-  {n:'One-Arm DB Row',        c:'Horizontal Pull',note:'Unilateral pull — arm drag and underhook strength. Corrects side imbalances.'},
+  {n:'One-Arm DB Row',        c:'Horizontal Pull',note:'One side at a time, so weak sides catch up. Pull your elbow to your hip.'},
   {n:'Chest-Supported Row',   c:'Horizontal Pull',note:'Row volume without lower-back fatigue. Great for high-frequency weeks.'},
-  {n:'Cable Row',             c:'Horizontal Pull',note:'Horizontal pull endurance. Sustained top pressure and clinch work.'},
+  {n:'Cable Row',             c:'Horizontal Pull',note:'Mid-back strength. Drive your elbows back and squeeze.'},
   {n:'Resistance Band Row',   c:'Horizontal Pull',note:'Home/travel row option. Squeeze and control the return.'},
   {n:'Face Pull',             c:'Horizontal Pull',note:'Rear delt + rotator cuff. Every session. ALWAYS LAST. Non-negotiable prehab.'},
   {n:'Doorframe Row',         c:'Horizontal Pull',note:'Bodyweight row. Grip both sides of a sturdy door frame, lean back, pull your chest to the frame. Walk feet in to make it harder.'},
-  {n:'Towel Door Row',        c:'Horizontal Pull',note:'Loop a towel around a sturdy door handle (door closed), hold both ends, lean back and row. Trains grip like gripping a gi.'},
+  {n:'Towel Door Row',        c:'Horizontal Pull',note:'Loop a towel around a sturdy door handle (door closed), hold both ends, lean back and row. Works your grip too.'},
   {n:'Prone Y-T-W Raises',    c:'Horizontal Pull',note:'Bodyweight prehab. Lie face down, lift arms into Y, T, then W shapes, 5 each. Rear delts + rotator cuff. Last exercise when training bodyweight.'},
 
-  // PUSH — frames, escapes, pummeling, creating distance
-  {n:'Overhead Press',        c:'Push',           note:'Strict press. Pummeling and underhook battles. Squeeze glutes, press slightly back.'},
-  {n:'Push Press',            c:'Push',           note:'Explosive overhead press with leg drive. Power carryover for framing.'},
-  {n:'Z Press',               c:'Push',           note:'Seated on floor OHP. Isolates core + shoulder. Mimics BJJ seated posture perfectly.'},
-  {n:'Dips',                  c:'Push',           note:'Tricep + chest for guard frames and pushing off the mat. Add weight when easy.'},
+  // PUSH
+  {n:'Overhead Press',        c:'Push',           note:'Strict press. Squeeze your glutes, ribs down, press slightly back.'},
+  {n:'Push Press',            c:'Push',           note:'Small knee dip, then drive the weight overhead with your legs.'},
+  {n:'Z Press',               c:'Push',           note:'Seated on the floor, legs out. Shoulders plus core.'},
+  {n:'Dips',                  c:'Push',           note:'Chest and triceps. Add weight when bodyweight feels easy.'},
   {n:'Dumbbell Bench Press',  c:'Push',           note:'Upper body pressing base with natural arm path. Shoulder-friendly ROM.'},
-  {n:'Barbell Bench Press',   c:'Push',           note:'Heaviest loadable horizontal press. Frames and guard-passing pressure.'},
+  {n:'Barbell Bench Press',   c:'Push',           note:'Heaviest horizontal press. Shoulder blades back, feet planted.'},
   {n:'Push-Ups',              c:'Push',           note:'Bodyweight press with core engagement. Loadable with a vest. No equipment barrier.'},
   {n:'Pike Push-Up',          c:'Push',           note:'Bodyweight overhead press. Hips high, lower your head toward the floor between your hands. Elevate feet to make it harder.'},
-  {n:'Floor Press',           c:'Push',           note:'Ground-based push — mimics pressing an opponent off from bottom mount.'},
-  {n:'Landmine Press',        c:'Push',           note:'Rotational pressing that mimics pummeling. Half-kneeling for core demand.'},
-  {n:'Single-Arm Landmine Press',c:'Push',        note:'Anti-rotation pressing. Mirrors framing against a single-side attack.'},
+  {n:'Floor Press',           c:'Push',           note:'Lie on the floor and press. Shorter range, easier on the shoulders, more triceps.'},
+  {n:'Landmine Press',        c:'Push',           note:'Angled press that is easy on the shoulders. Half-kneeling for more core.'},
+  {n:'Single-Arm Landmine Press',c:'Push',        note:'One-arm press. Don\'t let your torso twist.'},
 
   // CORE — anti-rotation, hip flexion (rotational/hanging only)
-  {n:'Pallof Press',          c:'Core',           note:'Anti-rotation, hits obliques. Hold 1s at extension. Both sides. Resists being swept.'},
-  {n:'Half-Kneeling Band Chop',c:'Core',          note:'Rotational-transfer core. Anti-rotation with a rotational element for sweeps/throws.'},
-  {n:'Cable Anti-Rotation Hold',c:'Core',         note:'Progression beyond Pallof. Hold + lateral shuffle for scramble stability.'},
-  {n:'Hanging Leg Raise',     c:'Core',           note:'Hip flexor + lower abs. Guard retention and triangle setup strength.'},
+  {n:'Pallof Press',          c:'Core',           note:'Stand sideways to a band or cable, press it straight out, hold 1 second. Your core stops it from twisting you. Both sides.'},
+  {n:'Half-Kneeling Band Chop',c:'Core',          note:'Controlled diagonal pull across your body. Core strength through rotation.'},
+  {n:'Cable Anti-Rotation Hold',c:'Core',         note:'Harder Pallof Press. Hold it out and shuffle sideways without twisting.'},
+  {n:'Hanging Leg Raise',     c:'Core',           note:'Hip flexors and lower abs. No swinging, slow on the way down.'},
   {n:'Hanging Knee Raise',    c:'Core',           note:'Regression of hanging leg raise. Build hip-flexor strength and grip endurance.'},
-  {n:'Lying Leg Raise',       c:'Core',           note:'Floor version of the hanging leg raise. Low back flat, slow lower. Guard retention strength.'},
-  {n:'Plank',                 c:'Core',           note:'Anti-extension hold. Forearms down, squeeze glutes, ribs down, straight line head to heels. Holding position under pressure.'},
-  {n:'Side Plank',            c:'Core',           note:'Anti-lateral hold, each side. Hips high, body in a straight line. Builds the base and hip stability you post and frame from.'},
+  {n:'Lying Leg Raise',       c:'Core',           note:'Floor version of the hanging leg raise. Low back flat, slow lower.'},
+  {n:'Plank',                 c:'Core',           note:'Forearms down, squeeze glutes, ribs down, straight line head to heels.'},
+  {n:'Side Plank',            c:'Core',           note:'Each side. Hips high, body in a straight line.'},
   {n:'Shoulder Taps',         c:'Core',           note:'Anti-rotation without a band. Push-up position, feet wide, tap each shoulder slowly without letting your hips twist.'},
   {n:'Ab Wheel Rollout',      c:'Core',           note:'Anti-extension core in a different plane. Brace hard, nose toward floor.'},
 
   // CARRY & GRIP — functional strength under sustained tension
+  {n:'Dead Hang',             c:'Carry & Grip',   note:'Hang from a pull-up bar with straight arms and hold. Grip and shoulders. Add time each week.'},
   {n:'Farmer Carry',          c:'Carry & Grip',   note:'Crush grip + core bracing under load. Walk ~40m. After everything else.'},
-  {n:'Bear Crawl',            c:'Carry & Grip',   note:'Bodyweight carry. Knees 1 inch off the floor, ~20m per set. Shoulder and trunk endurance for scrambles.'},
-  {n:'Plate Farmer Carry',    c:'Carry & Grip',   note:'Plates instead of handles = harder pinch grip. Direct grip-fighting carry.'},
-  {n:'Zercher Carry',         c:'Carry & Grip',   note:'Clinch position carry. Builds bear hug and body lock strength under load.'},
-  {n:'Suitcase Carry',        c:'Carry & Grip',   note:'One-sided carry. Core fights lateral collapse entire walk. Both sides.'},
+  {n:'Bear Crawl',            c:'Carry & Grip',   note:'Knees 1 inch off the floor, ~20m per set. Shoulders and trunk.'},
+  {n:'Plate Farmer Carry',    c:'Carry & Grip',   note:'Pinch plates instead of handles. Finger and thumb strength. Walk ~40m.'},
+  {n:'Zercher Carry',         c:'Carry & Grip',   note:'Hold the bar in your elbow crooks and walk. Core and upper back.'},
+  {n:'Suitcase Carry',        c:'Carry & Grip',   note:'Weight in one hand only. Walk tall without leaning. Both sides.'},
   {n:'Overhead Carry',        c:'Carry & Grip',   note:'Shoulder stability + anti-lateral flexion. Harder tier than suitcase carry.'},
   {n:'Sled Push',             c:'Carry & Grip',   note:'Leg drive + upper body endurance. No eccentric = less soreness. Mat-friendly.'},
   {n:'Prowler Drag',          c:'Carry & Grip',   note:'Sled drag variation. Leg drive conditioning, joint-friendly.'},
-  {n:'Hill Sprints',          c:'Carry & Grip',   note:'Explosive conditioning. Sled substitute — mat chase and scramble engine.'},
+  {n:'Hill Sprints',          c:'Carry & Grip',   note:'Short, hard uphill efforts. Walk back down to recover.'},
 
-  // NECK — choke + guillotine defense, posture under a front headlock. Start light, slow reps, no jerking.
-  {n:'Neck Harness Extension',  c:'Neck', note:'Harness on, hinge forward, lift your head against the load. Posture back when someone snaps you down. Start light.'},
-  {n:'Plate Neck Curl',         c:'Neck', note:'Lie face up on a bench, head off the end, light plate on your forehead (on a towel). Chin to chest, slow down. Resists being stacked and cranked.'},
-  {n:'Band Neck Isometrics',    c:'Neck', note:'Band around your head, step out, hold still for 10 sec: front, back, each side. Builds neck stiffness for chokes and guillotine defense.'},
+  // NECK — start light, slow reps, no jerking
+  {n:'Neck Harness Extension',  c:'Neck', note:'Harness on, hinge forward, lift your head against the load. Start light.'},
+  {n:'Plate Neck Curl',         c:'Neck', note:'Lie face up on a bench, head off the end, light plate on your forehead (on a towel). Chin to chest, slow down.'},
+  {n:'Band Neck Isometrics',    c:'Neck', note:'Band around your head, step out, hold still for 10 sec: front, back, each side.'},
   {n:'Manual Neck Isometrics',  c:'Neck', note:'No equipment. Press your hand into your head and resist for 10 sec: front, back, each side. Push about half effort.'},
 
-  // ARMS — biceps resist armbar extension; forearms finish the guillotine squeeze; triceps frame and push off
-  {n:'Hammer Curl',             c:'Arms', note:'Neutral grip curl. Biceps + forearm (brachioradialis): the muscles that keep your arm bent when someone hunts an armbar.'},
-  {n:'Towel Curl',              c:'Arms', note:'Towel looped through a kettlebell or cable handle, curl while crushing the towel. Biceps plus grip, like holding a guillotine squeeze.'},
+  // ARMS
+  {n:'Dumbbell Curl',           c:'Arms', note:'Palms up, elbows still. Slow on the way down.'},
+  {n:'Hammer Curl',             c:'Arms', note:'Palms facing each other. Biceps and forearms.'},
+  {n:'Towel Curl',              c:'Arms', note:'Towel looped through a kettlebell or cable handle. Crush the towel while you curl. Biceps plus grip.'},
   {n:'Towel Door Curl',         c:'Arms', note:'No equipment. Towel around a sturdy door handle (door closed), lean back, curl yourself toward the door. Keep elbows still.'},
-  {n:'Close-Grip Bench Press',  c:'Arms', note:'Hands shoulder-width, elbows tucked. Triceps for framing and pushing off the mat.'},
-  {n:'Close-Grip Push-Up',      c:'Arms', note:'Hands under your shoulders, elbows brush your ribs. Bodyweight triceps for frames.'},
-  {n:'Overhead Triceps Extension', c:'Arms', note:'One dumbbell held with both hands overhead, lower behind your head, press up. Long-head triceps for strong, locked-out frames.'},
+  {n:'Close-Grip Bench Press',  c:'Arms', note:'Hands shoulder-width, elbows tucked. Triceps and chest.'},
+  {n:'Close-Grip Push-Up',      c:'Arms', note:'Hands under your shoulders, elbows brush your ribs. Bodyweight triceps.'},
+  {n:'Overhead Triceps Extension', c:'Arms', note:'One dumbbell in both hands overhead, lower behind your head, press up.'},
 ];
 
 // ── PLATE CALCULATOR ─────────────────────────────────────────────
@@ -808,7 +812,7 @@ var SUBSTITUTES={
   'Push Press':['Overhead Press','Z Press'],
   'Z Press':['Overhead Press','Landmine Press'],
   'Dips':['Push-Ups','Dumbbell Bench Press','Floor Press'],
-  'Dumbbell Bench Press':['Push-Ups','Barbell Bench Press','Floor Press','Landmine Press'],
+  'Dumbbell Bench Press':['Barbell Bench Press','Push-Ups','Floor Press','Landmine Press'],
   'Barbell Bench Press':['Dumbbell Bench Press','Floor Press'],
   'Push-Ups':['Dumbbell Bench Press','Floor Press','Dips'],
   'Floor Press':['Dumbbell Bench Press','Push-Ups'],
@@ -827,13 +831,15 @@ var SUBSTITUTES={
   'Band Neck Isometrics':['Manual Neck Isometrics','Plate Neck Curl'],
   'Manual Neck Isometrics':['Band Neck Isometrics','Plate Neck Curl'],
   // ARMS
-  'Hammer Curl':['Towel Curl','Towel Door Curl'],
+  'Dumbbell Curl':['Hammer Curl','Towel Curl','Towel Door Curl'],
+  'Hammer Curl':['Dumbbell Curl','Towel Curl','Towel Door Curl'],
   'Towel Curl':['Hammer Curl','Towel Door Curl'],
   'Towel Door Curl':['Hammer Curl','Towel Curl'],
   'Close-Grip Bench Press':['Close-Grip Push-Up','Overhead Triceps Extension'],
   'Close-Grip Push-Up':['Close-Grip Bench Press','Overhead Triceps Extension'],
   'Overhead Triceps Extension':['Close-Grip Bench Press','Close-Grip Push-Up'],
   // CARRY & GRIP
+  'Dead Hang':['Farmer Carry','Plate Farmer Carry','Towel Pull-Ups'],
   'Farmer Carry':['Plate Farmer Carry','Suitcase Carry','Overhead Carry'],
   'Plate Farmer Carry':['Farmer Carry','Suitcase Carry'],
   'Zercher Carry':['Farmer Carry','Overhead Carry'],
@@ -868,7 +874,8 @@ var MATCH_RULES=[
   {kw:['neck harness'],ex:'Neck Harness Extension'},
   {kw:['neck curl','neck flexion'],ex:'Plate Neck Curl'},
   {kw:['neck'],ex:'Band Neck Isometrics'},
-  {kw:['hammer curl','bicep','biceps','curl'],ex:'Hammer Curl'},
+  {kw:['hammer curl'],ex:'Hammer Curl'},
+  {kw:['bicep','biceps','curl'],ex:'Dumbbell Curl'},
   {kw:['close grip bench','close-grip bench'],ex:'Close-Grip Bench Press'},
   {kw:['close grip push','close-grip push','diamond push'],ex:'Close-Grip Push-Up'},
   {kw:['tricep','skull crusher','pushdown','push-down'],ex:'Overhead Triceps Extension'},
@@ -917,6 +924,7 @@ var MATCH_RULES=[
   {kw:['shoulder','press'],ex:'Overhead Press'},
   // Core
   {kw:['hanging leg','toes to bar','toes-to-bar','leg raise','knee raise'],ex:'Hanging Leg Raise'},
+  {kw:['dead hang','bar hang'],ex:'Dead Hang'},
   {kw:['pallof'],ex:'Pallof Press'},
   {kw:['ab wheel','rollout'],ex:'Ab Wheel Rollout'},
   {kw:['cable chop','band chop','wood chop','woodchop','chop'],ex:'Half-Kneeling Band Chop'},
@@ -976,12 +984,24 @@ function defaultScheme(exName){
   return {s:3,r:8,rest:90};
 }
 
-function openSwap(ei){
-  var ex=AWO.ex[ei];
-  if(!ex)return;
-  var subs=SUBSTITUTES[ex.n];
+// Swap sheet. From a workout (ei) it can apply to today only or every week; from Today's list (name) it is every week.
+var swapCtx={ei:null,name:null,keep:false};
+function openSwap(ei){ if(AWO&&AWO.ex[ei])showSwap({ei:ei,name:AWO.ex[ei].n,keep:false}); }
+function openSwapFor(name){ showSwap({ei:null,name:name,keep:true}); }
+function setSwapKeep(k){ swapCtx.keep=k; renderSwapKeep(); }
+function renderSwapKeep(){
+  document.getElementById('swap-keep').innerHTML=swapCtx.ei===null?
+    '<div style="font-size:var(--xs);color:var(--mu);margin-bottom:var(--g3);">This changes it every week. Undo anytime on the Program tab.</div>':
+    '<div class="chip-row" style="margin-bottom:var(--g3);">'+[[false,'Just today'],[true,'Every week']].map(function(o){
+      return '<button class="chip'+(swapCtx.keep===o[0]?' sel':'')+'" onclick="setSwapKeep('+o[0]+')">'+o[1]+'</button>';
+    }).join('')+'</div>';
+}
+function showSwap(ctx){
+  swapCtx=ctx;
+  var subs=SUBSTITUTES[ctx.name],ei=ctx.ei;
   var body=document.getElementById('swap-body');
-  document.getElementById('swap-original').textContent=ex.n;
+  document.getElementById('swap-original').textContent=ctx.name;
+  renderSwapKeep();
   if(!subs||!subs.length){
     body.innerHTML='<div style="color:var(--mu);font-size:var(--sm);padding:var(--g4) 0;text-align:center;">No substitutes set up for this exercise yet.<br><br>You can still pick any exercise from the full library below.</div>';
   } else {
@@ -1007,115 +1027,126 @@ function openSwap(ei){
 }
 
 function doSwap(ei,newName){
+  var old=swapCtx.name;
+  if(swapCtx.keep)saveExSwap(old,newName);
+  closeOv('ov-swap');
+  if(ei===null){renderToday();renderProgram();return;}
   var ex=AWO.ex[ei];
   if(!ex)return;
-  var oldName=ex.n;
-  ex.n=newName;
+  var started=ex.sets.some(function(s){return s.done;});
   delete ex.rir;
-  // Reset weight fields since the new exercise likely has a different load —
-  // keep reps/structure but clear weights so athlete enters fresh numbers
-  ex.sets.forEach(function(s){
-    if(s.type!=='dynwu')s.w='';
-    if(isHold(newName))s.r=HOLD_SECS[newName];
-    else if(isHold(oldName))s.r=10;
-  });
-  ex.note='SUBSTITUTED for '+oldName+'. Adjust weight as needed for this movement.';
-  closeOv('ov-swap');
+  if(ex.p&&!started){ // nothing logged yet: rebuild the sets so known weights load
+    var ne=swapEx(ex.p,newName);
+    ex.p=planOf(ne);ex.sets=buildSets(ne);ex.isPrimary=!!ne.pct;ex.rest=ne.rest||90;ex.n=newName;ex.note=ne.note;
+  } else {
+    ex.n=newName;
+    ex.sets.forEach(function(s){
+      if(s.type!=='dynwu'&&!s.done)s.w='';
+      if(s.type!=='dynwu')s.r=fitReps(old,newName,s.r);
+    });
+    ex.note=libNote(newName);
+  }
   renderWO();
 }
+// Swaps the user keeps: {program exercise: their exercise}. Re-swapping edits the same entry; picking the original clears it.
+function saveExSwap(oldName,newName){
+  var m=Object.assign({},S.exSwaps),orig=Object.keys(m).filter(function(k){return m[k]===oldName;})[0]||oldName;
+  if(orig===newName)delete m[orig]; else m[orig]=newName;
+  S.exSwaps=m;
+  save();
+}
+function undoExSwap(i){
+  var m=Object.assign({},S.exSwaps);
+  delete m[Object.keys(m)[i]];
+  S.exSwaps=m;save();renderToday();renderProgram();
+}
+// Lifts that make sense with a % of a 1RM. Anything else in a main-lift slot becomes rep-based.
+var LOADABLE=['Trap Bar Deadlift','Sumo Deadlift','Conventional Deadlift','Zercher Squat','Front Squat','Back Squat',
+  'Dumbbell Bench Press','Barbell Bench Press','Floor Press','Close-Grip Bench Press','Overhead Press','Push Press'];
+// Reps that make sense after a swap between holds (seconds), carries (1 trip) and normal lifts
+function fitReps(from,to,r){
+  var carry=function(n){return isFixedReps(n)&&!/Isometrics$/.test(n);};
+  if(r==='max')return isHold(to)||carry(to)?1:r;
+  if(isHold(to))return isHold(from)?r:HOLD_SECS[to];
+  if(carry(to))return 1;
+  var iso=/Isometrics$/;
+  if(iso.test(to))return iso.test(from)?r:4;
+  return isHold(from)||isFixedReps(from)?10:r;
+}
+function swapEx(e,newName){
+  var ne=Object.assign({},e,{n:newName});
+  if(ne.pct&&LOADABLE.indexOf(newName)===-1){
+    delete ne.pct;ne.backoff=null;ne.wu=1;ne.s=isDeloadW(wk())?2:3;ne.r=isLightW(wk())?10:8;ne.rest=120;
+  }
+  ne.r=fitReps(e.n,newName,ne.r);
+  ne.note=(ne.pct&&e.sch?e.sch+' ':'')+libNote(newName);
+  return ne;
+}
+function applyExSwaps(day){
+  var m=S.exSwaps||{},has={};
+  if(!Object.keys(m).length)return day;
+  day.ex.forEach(function(e){has[e.n]=1;});
+  return Object.assign({},day,{ex:day.ex.map(function(e){
+    var to=m[e.n];
+    // skip if already in this session, or if it needs equipment on the Bodyweight track
+    if(e.isWarmup||!to||has[to]||(curTrack().minimal&&MINIMAL_SWAPS[to]))return e;
+    has[to]=1;
+    return swapEx(e,to);
+  })});
+}
+// The 3 main lifts, with the user's own swaps (e.g. Barbell Bench Press)
+function mainLifts(){
+  return PRIMARY_LIFTS.map(function(n){var to=(S.exSwaps||{})[n];return to&&LOADABLE.indexOf(to)!==-1?to:n;});
+}
+function libNote(n){var x=EX_LIB.filter(function(e){return e.n===n;})[0];return x?x.note:'';}
+function planOf(e){return {n:e.n,wu:e.wu,s:e.s,r:e.r,pct:e.pct,rest:e.rest,backoff:e.backoff,sch:e.sch,rir:e.rir};}
 
-// ── PROGRAM — Rosati/Science-Based Grappler S&C ──────────────
-// Based on: Rosati Strength Systems + combat sports S&C research
-//
-// SESSION STRUCTURE (6 parts, 45-60 min max):
-//   1. DYNAMIC WARMUP    — mobility + plyometric (Box Jump or KB Swing)
-//   2. COMPOUND POWER    — explosive lift (KB Swing, Push Press, Clean)
-//   3. COMPOUND STRENGTH — heavy multi-joint (Trap Bar DL, Zercher Sq, Rows)
-//                          Work up to ONE heavy top set, then move on
-//   4. ISOLATION/ACCESS  — single-joint or accessory (Face Pull, RDL, etc.)
-//   5. CARRIES/GRIP      — loaded carries last before cooldown
-//   6. FACE PULL         — always the final exercise, every session (prehab)
-//
-// PROGRAMMING PHILOSOPHY:
-//   - Work up to 1 heavy top set per main lift — do NOT grind multiple max sets
-//   - Leave 1-2 reps in reserve (RIR) always — never go to failure
-//   - Full body sessions — movement patterns not muscle groups
-//   - 2-3x/week, 45-60 min — more than this steals from mat performance
-//   - Lower volume, higher frequency — hit patterns often without soreness
-//   - Week 6 = deload (reduce intensity ~20%, keep movement quality)
-//   - Week 9 = test week — true max on primary lifts, then reset block
-//
-// PRIMARY LIFTS get %1RM warmup pyramid + top set (+ optional backoff)
-// EVERYTHING ELSE uses RIR guidance — never prescribed exact %
-
-// Weeks 1-9 = the block. Week 10 = post-test deload, only after acceptBlock() (S.deload).
-function wk(){ return Math.min(S.deload?10:9,Math.floor((S.dayIdx||0)/7)+1); }
-function isDeloadW(w){ return w===6||w===10; }
-// Week 9 finished but the new 1RMs aren't accepted yet: nothing is scheduled until they are
-function blockDone(){ return (S.dayIdx||0)>=63&&!S.deload; }
+// ── PROGRAM ────────────────────────────────────────────────────
+// 11-week block. Odd weeks are HEAVY (full-body days, more weight, fewer reps).
+// Even weeks are LIGHT (upper/lower days, less weight, more reps, more sets).
+//   Week 6  = semi-deload: a light week with fewer sets and ~10% less weight
+//   Week 10 = max test on the 3 main lifts
+//   Week 11 = full deload, only after acceptBlock() (S.deload)
+// Session order: warm-up → main lift → accessories → arms → carry/grip → neck → Face Pull ALWAYS last.
+// Main lifts use %1RM. Everything else uses reps-left guidance.
+var TEST_WK=10,LAST_WK=11;
+function wk(){ return Math.min(S.deload?LAST_WK:TEST_WK,Math.floor((S.dayIdx||0)/7)+1); }
+function isDeloadW(w){ return w===6||w===LAST_WK; }
+function isHeavyW(w){ return w<TEST_WK&&w%2===1; }
+function isLightW(w){ return !isHeavyW(w)&&w!==TEST_WK; } // includes both deloads
+// Week 10 finished but the new 1RMs aren't accepted yet: nothing is scheduled until they are
+function blockDone(){ return (S.dayIdx||0)>=TEST_WK*7&&!S.deload; }
 function blockLbl(){ return (S.block||1)>1?'BLOCK '+S.block:'BLOCK'; }
+function weekType(w){ return w===TEST_WK?'MAX TEST':w===LAST_WK?'DELOAD':w===6?'SEMI-DELOAD':isHeavyW(w)?'HEAVY':'LIGHT'; }
+function weekBlurb(w){
+  return w===TEST_WK?'Test week: find your new maxes.':
+    w===LAST_WK?'Deload week: easy weights and half the sets, so you start the next block fresh.':
+    w===6?'Semi-deload: fewer sets and a little less weight. Clean reps.':
+    isHeavyW(w)?'Heavy week: full-body days, more weight, fewer reps.':'Light week: '+(S.daysPerWeek>2?'upper and lower days, ':'')+'less weight, more reps.';
+}
+// Saves from the old 9-week block: same week number, but the finish line moved from day 63 to day 70
+function migrateProg(){
+  if(S.prog===2)return;
+  if(S.deload)S.dayIdx=(S.dayIdx||0)+7;
+  else if((S.dayIdx||0)>=63)S.dayIdx=TEST_WK*7;
+  S.daySwap=null;
+  S.prog=2;
+}
 // Move one program day forward; finishing the deload week starts the next block at week 1
 function advanceDay(){
   S.dayIdx=(S.dayIdx||0)+1;
-  if(S.deload&&S.dayIdx>=70){
+  if(S.deload&&S.dayIdx>=LAST_WK*7){
     S.block=(S.block||1)+1;S.dayIdx=0;S.deload=false;S.daySwap=null;
     S.blockStart=S.workouts.length; // first workout index of this block
   }
 }
 
-// Accessory volume tables [sets,reps,rpe,rest]
-const AV={
-  w1:{sw:[4,10,7,75],pu:[4,5,7,150],cr:[3,10,7,90],cu:[3,5,7,150],bss:[3,6,7,150],
-      ohp:[3,8,7,120],dip:[3,8,7,90],pp:[3,10,7,60],aw:[3,8,7,60],
-      fp:[3,20,9,45],fc:[2,1,7,60],hlr:[3,10,7,75],sp:[3,1,7,60]},
-  w2:{sw:[4,12,7,75],pu:[4,6,8,150],cr:[3,10,8,90],cu:[3,6,8,150],bss:[3,7,8,150],
-      ohp:[3,8,8,120],dip:[3,8,8,90],pp:[3,10,8,60],aw:[3,10,8,60],
-      fp:[3,20,9,45],fc:[2,1,7,60],hlr:[3,12,8,75],sp:[3,1,8,60]},
-  w3:{sw:[4,12,8,75],pu:[4,6,8,150],cr:[4,10,8,90],cu:[4,6,8,150],bss:[3,7,8,150],
-      ohp:[4,8,8,120],dip:[3,8,8,90],pp:[3,12,8,60],aw:[3,10,8,60],
-      fp:[3,20,9,45],fc:[3,1,8,60],hlr:[3,12,8,75],sp:[3,1,8,60]},
-  w4:{sw:[4,12,8,75],pu:[4,6,9,150],cr:[4,10,9,90],cu:[4,6,9,150],bss:[3,8,8,150],
-      ohp:[4,8,9,120],dip:[3,10,8,90],pp:[3,12,9,60],aw:[3,10,9,60],
-      fp:[4,20,9,45],fc:[3,1,8,60],hlr:[3,12,9,75],sp:[3,1,9,60]},
-  w5:{sw:[5,12,8,75],pu:[4,7,9,150],cr:[4,12,9,90],cu:[4,7,9,150],bss:[3,8,9,150],
-      ohp:[4,8,9,120],dip:[3,10,9,90],pp:[3,12,9,60],aw:[4,10,9,60],
-      fp:[4,20,9,45],fc:[3,1,9,60],hlr:[3,12,9,75],sp:[4,1,9,60]},
-  w6:{sw:[3,10,5,75],pu:[3,4,5,150],cr:[2,8,5,90],cu:[3,4,5,150],bss:[2,6,5,150],
-      ohp:[3,6,5,120],dip:[2,6,5,90],pp:[2,8,5,60],aw:[2,8,5,60],
-      fp:[2,15,7,45],fc:[2,1,5,60],hlr:[2,8,5,75],sp:[2,1,5,60]},
-  w7:{sw:[4,12,7,75],pu:[4,6,7,150],cr:[3,10,7,90],cu:[4,6,7,150],bss:[3,7,7,150],
-      ohp:[3,8,7,120],dip:[3,8,7,90],pp:[3,10,7,60],aw:[3,10,7,60],
-      fp:[3,20,9,45],fc:[3,1,8,60],hlr:[3,12,7,75],sp:[3,1,7,60]},
-  w8:{sw:[4,12,8,75],pu:[4,7,8,150],cr:[4,10,8,90],cu:[4,7,8,150],bss:[3,8,8,150],
-      ohp:[4,8,8,120],dip:[3,10,8,90],pp:[3,12,8,60],aw:[3,10,8,60],
-      fp:[3,20,9,45],fc:[3,1,8,60],hlr:[3,12,8,75],sp:[3,1,8,60]},
-};
-function ax(k){ const v=AV['w'+Math.min(8,wk())][k]; return{s:v[0],r:v[1],rpe:v[2],rest:v[3]}; }
+// Main-lift tables: 1 top set (r × pct) + back-off sets (bo)
+const TBD={w1:{wu:4,r:5,pct:75,bo:{s:2,r:6,pct:65}},w2:{wu:4,r:8,pct:70,bo:{s:2,r:8,pct:65}},w3:{wu:4,r:4,pct:82,bo:{s:2,r:5,pct:72}},w4:{wu:4,r:8,pct:73,bo:{s:2,r:8,pct:68}},w5:{wu:4,r:3,pct:87,bo:{s:2,r:4,pct:77}},w6:{wu:4,r:5,pct:72,bo:{s:1,r:5,pct:65}},w7:{wu:4,r:4,pct:84,bo:{s:2,r:5,pct:74}},w8:{wu:4,r:8,pct:75,bo:{s:2,r:8,pct:70}},w9:{wu:4,r:2,pct:90,bo:{s:2,r:3,pct:80}},w11:{wu:4,r:8,pct:65,bo:null}};
+const ZSQ={w1:{wu:3,r:5,pct:70,bo:{s:2,r:6,pct:60}},w2:{wu:3,r:8,pct:66,bo:{s:2,r:8,pct:61}},w3:{wu:3,r:4,pct:78,bo:{s:2,r:5,pct:68}},w4:{wu:3,r:8,pct:69,bo:{s:2,r:8,pct:64}},w5:{wu:3,r:3,pct:85,bo:{s:2,r:4,pct:75}},w6:{wu:3,r:5,pct:70,bo:{s:1,r:5,pct:63}},w7:{wu:3,r:4,pct:81,bo:{s:2,r:5,pct:71}},w8:{wu:3,r:8,pct:72,bo:{s:2,r:8,pct:67}},w9:{wu:3,r:2,pct:88,bo:{s:2,r:3,pct:78}},w11:{wu:3,r:8,pct:62,bo:null}};
+const DBB={w1:{wu:3,r:8,pct:70,bo:{s:2,r:8,pct:62}},w2:{wu:3,r:12,pct:62,bo:{s:2,r:12,pct:58}},w3:{wu:3,r:6,pct:76,bo:{s:2,r:7,pct:67}},w4:{wu:3,r:12,pct:65,bo:{s:2,r:12,pct:60}},w5:{wu:3,r:5,pct:80,bo:{s:2,r:6,pct:70}},w6:{wu:3,r:8,pct:66,bo:{s:1,r:8,pct:60}},w7:{wu:3,r:5,pct:81,bo:{s:2,r:6,pct:71}},w8:{wu:3,r:10,pct:69,bo:{s:2,r:10,pct:64}},w9:{wu:3,r:3,pct:86,bo:{s:2,r:4,pct:76}},w11:{wu:3,r:8,pct:62,bo:null}};
 
-// Primary lift prescriptions by week
-const TBD={w1:{wu:4,s:1,r:5,pct:75,rest:270,bo:{s:2,r:6,pct:65}},w2:{wu:4,s:1,r:4,pct:80,rest:270,bo:{s:2,r:6,pct:70}},w3:{wu:4,s:1,r:4,pct:82,rest:300,bo:{s:2,r:5,pct:72}},w4:{wu:4,s:1,r:3,pct:85,rest:300,bo:{s:2,r:5,pct:75}},w5:{wu:4,s:1,r:3,pct:87,rest:330,bo:{s:2,r:4,pct:77}},w6:{wu:3,s:2,r:5,pct:70,rest:240,bo:null},w7:{wu:4,s:1,r:5,pct:78,rest:270,bo:{s:2,r:6,pct:68}},w8:{wu:4,s:1,r:4,pct:83,rest:300,bo:{s:2,r:5,pct:73}}};
-const ZSQ={w1:{wu:3,s:1,r:5,pct:70,rest:270,bo:{s:2,r:7,pct:60}},w2:{wu:3,s:1,r:4,pct:75,rest:270,bo:{s:2,r:6,pct:65}},w3:{wu:3,s:1,r:4,pct:78,rest:300,bo:{s:2,r:5,pct:68}},w4:{wu:3,s:1,r:3,pct:82,rest:300,bo:{s:2,r:5,pct:72}},w5:{wu:3,s:1,r:3,pct:85,rest:330,bo:{s:2,r:4,pct:75}},w6:{wu:2,s:2,r:6,pct:68,rest:240,bo:null},w7:{wu:3,s:1,r:5,pct:73,rest:270,bo:{s:2,r:6,pct:63}},w8:{wu:3,s:1,r:4,pct:78,rest:300,bo:{s:2,r:5,pct:68}}};
-const DBB={w1:{wu:2,s:3,r:12,pct:60,rest:120,bo:null},w2:{wu:2,s:3,r:10,pct:65,rest:150,bo:null},w3:{wu:2,s:1,r:8,pct:70,rest:180,bo:{s:2,r:9,pct:62}},w4:{wu:2,s:1,r:6,pct:75,rest:180,bo:{s:2,r:8,pct:65}},w5:{wu:2,s:1,r:5,pct:78,rest:210,bo:{s:2,r:7,pct:68}},w6:{wu:1,s:2,r:12,pct:58,rest:90,bo:null},w7:{wu:2,s:3,r:12,pct:62,rest:120,bo:null},w8:{wu:2,s:1,r:8,pct:72,rest:180,bo:{s:2,r:9,pct:63}}};
-
-function prim(src,name,wu_override){
-  var w=Math.min(8,wk()),t=src['w'+w];
-  var e={n:name,wu:wu_override||t.wu,s:t.s,r:t.r,pct:t.pct,rest:t.rest,note:'Warmup pyramid auto-loaded. Top set at '+t.pct+'% of your 1RM.'};
-  if(t.bo)e.backoff=t.bo;
-  return e;
-}
-
-// ── SESSION BUILDER ────────────────────────────────────────────
-// 6-part structure per session (Rosati / science-based combat sports):
-// 1. DYNAMIC WARMUP — mobility drills matched to today's primary lift
-// 2. POWER          — one explosive compound movement
-// 3. STRENGTH       — work up to 1 heavy top set, then move on
-// 4. ACCESSORY      — 2-3 targeted movements, 0-2 RIR
-// 5. CARRY/GRIP     — loaded carry, grip endurance
-// 6. PREHAB         — Face Pull, ALWAYS last, every session
-//
-// Dynamic warmups are NOT tracked exercises — no sets/reps to log.
-// They open the joints used by that day's primary lift.
-
+// Dynamic warmups are a checklist only — nothing to log.
 function wuHinge(){ // Before Trap Bar Deadlift — hips, hamstrings, glutes, core
   return [
     {n:'Leg Swings (Front-Back & Side-Side)',wu:0,s:1,r:'12-15 each leg',rir:0,rest:0,isWarmup:true,
@@ -1164,316 +1195,153 @@ function wuGeneral(){ // Accessory-only / lunge / carry days — general mobilit
 }
 
 function fp(){ // Prehab finisher — always last
-  return {n:'Face Pull',wu:0,s:3,r:15,rir:1,rest:45,note:'PREHAB — rear delt + rotator cuff. Every session. Always last. Non-negotiable.'};
-}
-function fc(sets){ // Grip finisher
-  return {n:'Farmer Carry',wu:0,s:sets||3,r:1,rir:1,rest:45,note:'GRIP FINISHER — walk ~40m per set. Grip goes after everything. Never before.'};
+  return {n:'Face Pull',wu:0,s:3,r:15,rir:1,rest:45,note:'Rear delts and rotator cuff. Every session, always last.'};
 }
 
 function getProgDaysRaw(){
-  var d=S.daysPerWeek||3;
-  var w=wk();
-  var isDeload=isDeloadW(w);
-  var rir=isDeload?3:1;
-
-  // ── WEEK 9: TEST WEEK ─────────────────────────────────────────
-  // Bodyweight tests its swapped main moves with a max-reps set (no 1RM)
-  var tbTest=applyTrackSwap('Trap Bar Deadlift'),zsTest=applyTrackSwap('Zercher Squat'),dbTest=applyTrackSwap('Dumbbell Bench Press');
-  function bwT(n,test){ // swap a %1RM test for a max-reps test on Bodyweight
-    return curTrack().minimal?{n:n,wu:0,s:1,r:'max',rir:0,rest:180,
-      note:'MAX REPS TEST — warm up, then 1 set of as many clean reps as you can'+(/Single-Leg|Cossack/.test(n)?' (per leg)':'')+'. Log it and beat it next block.'}:test;
+  var d=S.daysPerWeek||3,w=wk();
+  var isDeload=isDeloadW(w),heavy=isHeavyW(w);
+  var REST={name:'Rest / Mat day',rest:true,lbl:'REST',ex:[]},OFF={name:'Rest',rest:true,lbl:'REST',ex:[]};
+  function D(name,wu,ex){return {name:name,rest:false,lbl:'S&C',ex:wu.concat(ex,[fp()])};}
+  // Accessory: name, sets, reps, v = gets an extra set in the biggest weeks
+  function X(n,s,r,v){
+    var c=(EX_LIB.filter(function(e){return e.n===n;})[0]||{}).c;
+    var small=c==='Core'||c==='Arms'||c==='Neck'||c==='Warmup'||n==='Straight Arm Pulldown';
+    return {n:n,wu:/^(Overhead Press|Z Press|Barbell Row|Pull-Ups|Chin-Ups|Dips|Romanian Deadlift)$/.test(n)?1:0,
+      s:s,r:r,v:v?1:0,rir:isDeload?3:1,rest:c==='Carry & Grip'?45:small?60:90,
+      note:libNote(n)+(n==='Band Neck Isometrics'?' 1 rep = one 10-sec hold.':'')};
   }
-  if(w===9) return[
-    {name:'Test 1 · Trap Bar Max',rest:false,lbl:'TEST',ex:[
-      ...wuHinge(),
-      bwT(tbTest,{n:tbTest,wu:5,s:1,r:1,pct:97,rest:360,
-       note:'STRENGTH TEST — pyramid: 50%×3, 65%×2, 75%×1, 85%×1, 92%×1, then max attempt. Log your best single — this becomes your new 1RM.'}),
-      {n:'Pull-Ups',wu:1,s:2,r:5,rir:2,rest:90,note:'ACCESSORY — light volume only. Save energy for the test.'},
-      fc(2),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Test 2 · Zercher Max',rest:false,lbl:'TEST',ex:[
-      ...wuSquat(),
-      bwT(zsTest,{n:zsTest,wu:4,s:1,r:1,pct:97,rest:360,
-       note:'STRENGTH TEST — pyramid up to max. Bar in elbow crooks. Log your best single — new 1RM for next block.'}),
-      {n:'Overhead Press',wu:2,s:2,r:6,rir:2,rest:90,note:'ACCESSORY — maintenance volume only.'},
-      fc(2),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Test 3 · DB Bench Max',rest:false,lbl:'TEST',ex:[
-      ...wuPush(),
-      bwT(dbTest,{n:'Dumbbell Bench Press',wu:3,s:1,r:1,pct:95,rest:300,
-       note:'STRENGTH TEST — work up to true max per hand. Controlled descent, full press. Log your best.'}),
-      {n:'Chin-Ups',wu:1,s:2,r:5,rir:2,rest:90,note:'ACCESSORY — light pull volume.'},
-      fc(2),fp(),
-    ]},
-    {name:'Rest',rest:true,lbl:'REST',ex:[]},
-    {name:'Rest',rest:true,lbl:'REST',ex:[]},
-  ];
-
-  // Arm + neck work (owner decision): arms after accessories, neck after the carry, Face Pull still last
-  function libNote(n){var x=EX_LIB.filter(function(e){return e.n===n;})[0];return x?x.note:'';}
-  function ARM(n){return {n:n,wu:0,s:2,r:10,rir:rir,rest:60,note:'ARMS — '+libNote(n)};}
-  function NECK(n){var iso=n==='Band Neck Isometrics';
-    return {n:n,wu:0,s:2,r:iso?4:15,rir:rir,rest:60,note:'NECK — '+libNote(n)+(iso?' 1 rep = one 10-sec hold: front, back, left, right.':' Start light. Slow, controlled reps.')};}
-  // Primary lift helper — work up to 1 heavy top set, then move on (Rosati method)
+  function C(n){return X(n,2,1);}                                 // carry / grip finisher
+  function H(){return X('Dead Hang',2,HOLD_SECS['Dead Hang']);}
+  function NC(){return X('Plate Neck Curl',2,15);}
+  function NI(){return X('Band Neck Isometrics',2,4);}
   var WHY_LIFT={
-    'Trap Bar Deadlift':' WHY THIS LIFT — easier on the lower back than a straight-bar deadlift, and builds the hip drive you use for shots and bridging.',
-    'Zercher Squat':' WHY THIS LIFT — the bar sits in your elbows, like lifting an opponent from the clinch. Hammers your core and upper back.',
-    'Dumbbell Bench Press':' WHY THIS LIFT — easier on shoulders that take kimura and americana pressure, and each arm works on its own, like framing.'
+    'Trap Bar Deadlift':'Why this lift: less load on the lower back than a straight-bar deadlift, with the same leg and hip drive.',
+    'Zercher Squat':'Why this lift: the bar sits in your elbows, so your core and upper back work as hard as your legs.',
+    'Dumbbell Bench Press':'Why this lift: easier on the shoulders, and each arm has to work on its own.'
   };
-  function P(src,name,wuOverride){
-    var t=w===10?Object.assign({},src.w6,{s:1,r:8,pct:70}):src['w'+Math.min(8,w)]; // post-test deload: 1 top set at 70%
-    var trk=curTrack();
+  // Main lift: warm-ups, 1 top set, then back-off sets
+  function P(src,name,slot){
+    var t=src['w'+w],trk=curTrack();
     if(trk.minimal){ // Bodyweight: no 1RM loading — reps with a slow tempo, progressed by double progression
-      return {n:applyTrackSwap(name),wu:0,s:isDeload?2:(w<=2?3:4),r:isDeload?8:(w>=3&&w<=5?12:10),rir:rir,rest:90,
-        note:(isDeload?'DELOAD — ':'')+'MAIN MOVE — bodyweight. Lower for 3 seconds, pause at the bottom, drive up. When every set hits the rep target, make it harder: slower lowering or a harder variation.'};
+      var bn=applyTrackSwap(name);
+      return {n:bn,slot:slot,wu:0,s:isDeload?2:w===9?3:4,r:isDeload||heavy?8:12,rir:isDeload?3:1,rest:90,
+        note:libNote(bn)+' Lower for 3 seconds, pause at the bottom, drive up. When it gets easy, go slower.'};
     }
-    // Goal track intensity adjustment (Comp Prep +3%, In-Season -3%)
     var pct=Math.max(50,Math.min(95,t.pct+(isDeload?0:trk.pctAdj)));
-    var exName=applyTrackSwap(name);
-    return {
-      n:exName,
-      wu:wuOverride||t.wu,
-      s:t.s, r:t.r, pct:pct, rest:t.rest,
-      backoff: (t.bo&&!isDeload)?t.bo:null,
-      note:(isDeload?'DELOAD — ':'')+'STRENGTH — warm-up sets, then 1 top set at '+topSetPct({n:exName,pct:pct})+'% × '+t.r+' reps. Stop with '+(w===10?'3-4':isDeload?'about 3':'1-2')+' reps left in the tank. Work up, hit it, move on.'+(WHY_LIFT[exName]||'')
+    var sch='Warm-up sets, then 1 top set at '+topSetPct({n:name,pct:pct})+'% × '+t.r+(t.bo?', then '+t.bo.s+' lighter set'+(t.bo.s>1?'s':'')+' of '+t.bo.r:'')+
+      '. Stop with '+(w===LAST_WK?'3-4':isDeload?'about 3':heavy?'1-2':'2-3')+' reps left.';
+    return {n:name,slot:slot,wu:t.wu,s:1,r:t.r,pct:pct,rest:180,backoff:t.bo,sch:sch,note:sch+' '+(WHY_LIFT[name]||'')};
+  }
+  function TB(){return P(TBD,'Trap Bar Deadlift','hinge');}
+  function ZS(){return P(ZSQ,'Zercher Squat','squat');}
+  function DB(){return P(DBB,'Dumbbell Bench Press','press');}
+
+  // ── WEEK 10: MAX TEST (all plans) ─────────────────────────────
+  if(w===TEST_WK){
+    var T=function(name,slot,wu,note){
+      if(curTrack().minimal){
+        var bn=applyTrackSwap(name);
+        return {n:bn,slot:slot,wu:0,s:1,r:'max',rir:0,rest:180,
+          note:'MAX REPS TEST: warm up, then 1 set of as many clean reps as you can'+(/Single-Leg|Cossack/.test(bn)?' (per leg)':'')+'. Log it and beat it next block.'};
+      }
+      return {n:name,slot:slot,wu:wu,s:1,r:1,pct:slot==='press'?95:97,rest:300,sch:note,note:note};
     };
+    var mx='MAX TEST: build up in singles, then go for your best clean single. Use safety pins or a spotter. Log it: this sets your next block.';
+    return [
+      D('Test 1 · Hinge Max',wuHinge(),[T('Trap Bar Deadlift','hinge',5,mx),X('Pull-Ups',2,5),C('Farmer Carry')]),
+      REST,
+      D('Test 2 · Squat Max',wuSquat(),[T('Zercher Squat','squat',4,mx),X('Overhead Press',2,6),C('Farmer Carry')]),
+      REST,
+      D('Test 3 · Press Max',wuPush(),[T('Dumbbell Bench Press','press',3,mx),X('Chin-Ups',2,5),C('Farmer Carry')]),
+      OFF,OFF
+    ];
   }
 
-  // ── 2-DAY ─────────────────────────────────────────────────────
-  if(d===2) return[
-    {name:'Day 1 · Full Body A',rest:false,lbl:'S&C',ex:[
-      // 1. DYNAMIC WARMUP
-      ...wuHinge(),
-      // 2+3. POWER / STRENGTH — primary hinge
-      P(TBD,'Trap Bar Deadlift'),
-      // 4. ACCESSORY — pull + push + core
-      {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Full hang. Add weight when reps feel easy.'},
-      {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict vertical push. Pummeling strength.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      // 5+6. CARRY + PREHAB
-      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Day 2 · Full Body B',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      P(ZSQ,'Zercher Squat'),
-      {n:'Kettlebell Swing',wu:0,s:3,r:12,rir:rir,rest:60,note:'HINGE — 2nd hinge exposure. Explosive hip extension for takedowns and bridging.'},
-      {n:'Bulgarian Split Squat',wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — per leg. Best unilateral for grapplers.'},
-      {n:'Chin-Ups',       wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — supinated grip. Submission pulling strength.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60, note:'ACCESSORY — anti-rotation. Both sides.'},
-      ARM('Overhead Triceps Extension'),fc(2),NECK('Band Neck Isometrics'),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Rest',rest:true,lbl:'REST',ex:[]},
-    {name:'Rest',rest:true,lbl:'REST',ex:[]},
-    {name:'Rest',rest:true,lbl:'REST',ex:[]},
+  // ── 2-DAY: full body both weeks ───────────────────────────────
+  if(d===2)return heavy?[
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Pull-Ups',3,6,1),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),C('Farmer Carry'),NC()]),
+    REST,
+    D('Full Body 2 · Squat',wuSquat(),[ZS(),DB(),X('Romanian Deadlift',3,6),X('Cable Row',3,8,1),X('Pallof Press',2,10),H(),NI()]),
+    REST,OFF,OFF,OFF
+  ]:[
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Dips',3,10),X('Chin-Ups',3,8,1),X('Bulgarian Split Squat',3,10),X('Hanging Leg Raise',3,12),X('Hammer Curl',2,12),C('Farmer Carry'),NC()]),
+    REST,
+    D('Full Body 2 · Squat',wuSquat(),[ZS(),DB(),X('Romanian Deadlift',3,10),X('One-Arm DB Row',3,12,1),X('Pallof Press',2,12),X('Overhead Triceps Extension',2,12),H(),NI()]),
+    REST,OFF,OFF,OFF
   ];
 
   // ── 3-DAY ─────────────────────────────────────────────────────
-  if(d===3) return[
-    {name:'Day 1 · Hinge + Pull',rest:false,lbl:'S&C',ex:[
-      ...wuHinge(),
-      P(TBD,'Trap Bar Deadlift'),
-      {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Add weight when reps feel smooth.'},
-      {n:'Cable Row',      wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — horizontal pull. Drive elbows back, squeeze lats.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
-    ]},
-    {name:'Day 2 · Squat + Push',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      P(ZSQ,'Zercher Squat'),
-      {n:'Bulgarian Split Squat',wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — per leg. Controlled descent, drive through front heel.'},
-      {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict press. Pummeling and underhook strength.'},
-      {n:'Dips',           wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — guard frames. Add weight when bodyweight feels easy.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation. Both sides.'},
-      ARM('Overhead Triceps Extension'),fc(2),NECK('Band Neck Isometrics'),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Day 3 · Lunge + Pull',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      {n:'Zercher Lunge',  wu:0,s:3,r:6,rir:rir,rest:90,note:'POWER — per leg. Anterior load = carrying opponent weight. Unilateral clinch strength.'},
-      {n:'Romanian Deadlift',wu:1,s:3,r:8,rir:rir,rest:90,note:'HINGE — 2nd hinge exposure. Hamstring + glute for bridging and sprawl defense. Slow eccentric.'},
-      {n:'Chin-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — supinated grip. Submission pulling power.'},
-      {n:'One-Arm DB Row', wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — unilateral pull. Arm drag and underhook strength.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — guard retention + triangle setup strength.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation, hits obliques. Both sides.'},
-      ARM('Towel Curl'),fc(2),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Active Recovery',rest:true,lbl:'REST',ex:[]},
-    {name:'Active Recovery',rest:true,lbl:'REST',ex:[]},
+  if(d===3)return heavy?[
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Chin-Ups',3,6,1),X('Pallof Press',2,10),X('Hammer Curl',2,8),C('Farmer Carry'),NC()]),
+    REST,
+    D('Full Body 2 · Press',wuPush(),[DB(),X('Cable Row',3,8,1),X('Bulgarian Split Squat',3,6),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),H()]),
+    REST,
+    D('Full Body 3 · Squat',wuSquat(),[ZS(),X('Romanian Deadlift',3,6),X('Pull-Ups',3,6,1),X('Dips',3,6),X('Overhead Triceps Extension',2,10),C('Suitcase Carry'),NI()]),
+    REST,OFF
+  ]:[
+    D('Lower',wuHinge(),[TB(),X('Bulgarian Split Squat',3,10,1),X('Hanging Leg Raise',3,12),C('Farmer Carry'),NC()]),
+    REST,
+    D('Upper',wuPush(),[DB(),X('Cable Row',3,12,1),X('Overhead Press',3,10),X('Pull-Ups',3,8,1),X('Dumbbell Curl',3,12),X('Overhead Triceps Extension',2,12),H()]),
+    REST,
+    D('Full Body · Squat',wuSquat(),[ZS(),X('Romanian Deadlift',3,10,1),X('One-Arm DB Row',3,12),X('Dips',3,10),X('Pallof Press',2,12),X('Hammer Curl',2,12),C('Plate Farmer Carry'),NI()]),
+    REST,OFF
   ];
 
-  // ── 4-DAY ─────────────────────────────────────────────────────
-  if(d===4) return[
-    {name:'Day 1 · Hinge + Pull',rest:false,lbl:'S&C',ex:[
-      ...wuHinge(),
-      P(TBD,'Trap Bar Deadlift'),
-      {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Full hang.'},
-      {n:'Cable Row',      wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — horizontal pull. Back thickness for top pressure.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
-    ]},
-    {name:'Day 2 · Squat + Push',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      P(ZSQ,'Zercher Squat'),
-      {n:'Bulgarian Split Squat',wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — per leg. Best unilateral for mat scrambles.'},
-      {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict press. Pummeling strength.'},
-      {n:'Dips',           wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — guard frames.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation. Both sides.'},
-      fc(2),NECK('Band Neck Isometrics'),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Day 3 · Pull + Press',rest:false,lbl:'S&C',ex:[
-      ...wuPush(),
-      P(DBB,'Dumbbell Bench Press',2),
-      {n:'Chin-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — supinated grip. Weighted if easy.'},
-      {n:'Barbell Row',    wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — compound back. Pulling opponents into position.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — guard and triangle strength.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation, hits obliques. Both sides.'},
-      ARM('Overhead Triceps Extension'),fc(2),fp(),
-    ]},
-    {name:'Day 4 · Lunge + Carry',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      {n:'Zercher Lunge',  wu:0,s:3,r:6,rir:rir,rest:90,note:'POWER — per leg. Clinch position strength.'},
-      {n:'Romanian Deadlift',wu:1,s:3,r:8,rir:rir,rest:90,note:'HINGE — 2nd hinge exposure. Hamstring + glute for bridging and sprawl defense. Slow eccentric.'},
-      {n:'Straight Arm Pulldown',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — heavy hands. Snapping opponents down.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      ARM('Towel Curl'),
-      {n:'Plate Farmer Carry',wu:0,s:3,r:1,rir:1,rest:45,note:'GRIP — pinch grip. ~40m walk per set.'},
-      fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Active Recovery',rest:true,lbl:'REST',ex:[]},
+  // ── 4-DAY and 5-DAY (5-day adds a short grip + arms day) ──────
+  var days=heavy?[
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Chin-Ups',3,6,1),X('Pallof Press',2,10),C('Farmer Carry'),NC()]),
+    D('Full Body 2 · Press',wuPush(),[DB(),X('Cable Row',3,8,1),X('Bulgarian Split Squat',3,6),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),H()]),
+    REST,
+    D('Full Body 3 · Squat',wuSquat(),[ZS(),X('Pull-Ups',3,6,1),X('Dips',3,6),X('Hanging Leg Raise',3,8),X('Overhead Triceps Extension',2,10),C('Suitcase Carry'),NI()]),
+    D('Full Body 4 · Lunge',wuSquat(),[X('Romanian Deadlift',3,6,1),X('Zercher Lunge',3,6),X('Barbell Row',3,6),X('Pallof Press',2,10),X('Hammer Curl',2,8),H()])
+  ]:[
+    D('Lower 1',wuHinge(),[TB(),X('Bulgarian Split Squat',3,10,1),X('Hanging Leg Raise',3,12),C('Farmer Carry'),NC()]),
+    D('Upper 1',wuPush(),[DB(),X('Cable Row',3,12,1),X('Overhead Press',3,10),X('Straight Arm Pulldown',2,12),X('Dumbbell Curl',3,12),X('Overhead Triceps Extension',2,12),H()]),
+    REST,
+    D('Lower 2',wuSquat(),[ZS(),X('Romanian Deadlift',3,10,1),X('Reverse Lunge',2,10),X('Pallof Press',2,12),C('Plate Farmer Carry'),NI()]),
+    D('Upper 2',wuPush(),[X('Pull-Ups',3,8,1),X('Dips',3,10,1),X('One-Arm DB Row',3,12),X('Z Press',2,10),X('Hammer Curl',3,12),X('Close-Grip Push-Up',2,12),H()])
   ];
-
-  // ── 5-DAY ─────────────────────────────────────────────────────
-  return[
-    {name:'Day 1 · Hinge + Pull',rest:false,lbl:'S&C',ex:[
-      ...wuHinge(),
-      P(TBD,'Trap Bar Deadlift'),
-      {n:'Pull-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — vertical pull. Full hang.'},
-      {n:'Cable Row',      wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — horizontal pull.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      ARM('Hammer Curl'),fc(2),NECK('Plate Neck Curl'),fp(),
-    ]},
-    {name:'Day 2 · Squat + Push',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      P(ZSQ,'Zercher Squat'),
-      {n:'Bulgarian Split Squat',wu:0,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — per leg.'},
-      {n:'Overhead Press', wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — strict press.'},
-      {n:'Dips',           wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — guard frames.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation.'},
-      fc(2),NECK('Band Neck Isometrics'),fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-    {name:'Day 3 · Pull + Press',rest:false,lbl:'S&C',ex:[
-      ...wuPush(),
-      P(DBB,'Dumbbell Bench Press',2),
-      {n:'Chin-Ups',       wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — weighted if easy.'},
-      {n:'Barbell Row',    wu:1,s:3,r:6,rir:rir,rest:90,note:'ACCESSORY — compound back builder.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — guard strength.'},
-      {n:'Pallof Press',   wu:0,s:2,r:10,rir:rir,rest:60,note:'ACCESSORY — anti-rotation, hits obliques. Both sides.'},
-      ARM('Overhead Triceps Extension'),fc(2),fp(),
-    ]},
-    {name:'Day 4 · Lunge + Carry',rest:false,lbl:'S&C',ex:[
-      ...wuSquat(),
-      {n:'Zercher Lunge',  wu:0,s:3,r:6,rir:rir,rest:90,note:'POWER — per leg. Clinch strength.'},
-      {n:'Romanian Deadlift',wu:1,s:3,r:8,rir:rir,rest:90,note:'HINGE — 2nd hinge exposure. Hamstring + glute for bridging and sprawl defense. Slow eccentric.'},
-      {n:'One-Arm DB Row', wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — unilateral pull. Arm drag strength.'},
-      {n:'Straight Arm Pulldown',wu:0,s:3,r:10,rir:rir,rest:60,note:'ACCESSORY — lat isolation. Heavy hands.'},
-      {n:'Hanging Leg Raise',wu:0,s:3,r:8,rir:rir,rest:60,note:'ACCESSORY — hip flexor + lower abs. Guard retention and triangle setup.'},
-      ARM('Towel Curl'),
-      {n:'Plate Farmer Carry',wu:0,s:3,r:1,rir:1,rest:45,note:'GRIP — pinch grip. ~40m.'},
-      fp(),
-    ]},
-    {name:'Day 5 · Accessory + Core',rest:false,lbl:'S&C',ex:[
-      ...wuGeneral(),
-      {n:'Weighted Lunge',wu:0,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — leg strength. Gait pattern for shots.'},
-      {n:'Towel Pull-Ups',wu:0,s:3,r:5,rir:rir,rest:90,note:'ACCESSORY — grip + lat combo. Gi grip simulation.'},
-      {n:'Z Press',        wu:1,s:3,r:8,rir:rir,rest:90,note:'ACCESSORY — seated OHP. Core + shoulder. Mimics BJJ seated posture.'},
-      {n:'Pallof Press',   wu:0,s:3,r:10,rir:2,rest:60, note:'ACCESSORY — anti-rotation, hits obliques.'},
-      {n:'Suitcase Carry', wu:0,s:2,r:1,rir:1, rest:45, note:'GRIP — anti-lateral core. Each side ~30m.'},
-      fp(),
-    ]},
-    {name:'Rest / Roll',rest:true,lbl:'REST',ex:[]},
-  ];
+  days.push(d===5?
+    D('Grip + Arms',wuGeneral(),[X('Towel Pull-Ups',3,5),X('Side Plank',2,30),X('Dumbbell Curl',2,heavy?8:12),X('Overhead Triceps Extension',2,heavy?10:12),C('Suitcase Carry')]):REST);
+  days.push(OFF);
+  return days;
 }
 
-
-// Maps accessory exercise names to their AV table key (weekly volume wave).
-// AV supplies SETS every week, and REPS on deload week 6 to force the deload.
-// Rest values come from our rest-rules (AV's rest column is stale, ignored).
-var AV_KEY={
-  'Kettlebell Swing':'sw','Medicine Ball Slam':'sw','Medicine Ball Rotational Slam':'sw',
-  'Pull-Ups':'pu','Towel Pull-Ups':'pu','Lat Pulldown':'pu','Assisted Pull-Ups':'pu','Rope Climb':'pu',
-  'Cable Row':'cr','Barbell Row':'cr','One-Arm DB Row':'cr','Chest-Supported Row':'cr',
-  'Pendlay Row':'cr','T-Bar Row':'cr','Resistance Band Row':'cr','Straight Arm Pulldown':'cr',
-  'Chin-Ups':'cu',
-  'Bulgarian Split Squat':'bss','Weighted Lunge':'bss','Zercher Lunge':'bss',
-  'Reverse Lunge':'bss','Step-Up':'bss','Cossack Squat':'bss','Goblet Squat':'bss',
-  'Overhead Press':'ohp','Z Press':'ohp','Push Press':'ohp','Landmine Press':'ohp','Single-Arm Landmine Press':'ohp',
-  'Dips':'dip','Push-Ups':'dip','Floor Press':'dip',
-  'Pallof Press':'pp','Half-Kneeling Band Chop':'pp','Cable Anti-Rotation Hold':'pp',
-  'Hanging Leg Raise':'hlr','Hanging Knee Raise':'hlr','Ab Wheel Rollout':'aw',
-  'Face Pull':'fp','Prone Y-T-W Raises':'fp',
-  'Doorframe Row':'cr','Towel Door Row':'pu','Pike Push-Up':'ohp','Lying Leg Raise':'hlr','Shoulder Taps':'pp','Plank':'pp','Side Plank':'pp','Bear Crawl':'fc',
-  'Farmer Carry':'fc','Plate Farmer Carry':'fc','Suitcase Carry':'fc',
-  'Zercher Carry':'fc','Overhead Carry':'fc',
-  'Romanian Deadlift':'bss','Dumbbell RDL':'bss','Single-Leg RDL':'bss',
-  'Barbell Hip Thrust':'bss','Single-Leg Glute Bridge':'bss','Nordic Curl':'bss',
-  'Sled Push':'fc','Prowler Drag':'fc','Hill Sprints':'fc',
-};
-
-// Wrapper: applies weekly volume waves + goal-track adjustments to every exercise
+// Wrapper: applies weekly volume, goal track, the user's own swaps, then injury swaps
 function getProgDays(){
-  var days=getProgDaysRaw();
-  var trk=curTrack();
-  var w=wk();
-  var isDeloadWk=isDeloadW(w);
-  var av=AV['w'+Math.min(8,w)];
-
-  var built=days.map(function(day){
+  var trk=curTrack(),w=wk();
+  var built=getProgDaysRaw().map(function(day){
     if(day.rest||!day.ex)return day;
-    return Object.assign({},day,{ex:day.ex.map(function(e){
-      if(e.isWarmup||e.pct||e.r==='max')return e; // skip dynamic warmups, primary lifts, and max-reps tests
-      var out=e;
-
-      // 1. WEEKLY VOLUME WAVE — sets climb wk1→5, drop wk6 deload, rebuild wk7-8
-      var key=AV_KEY[e.n];
-      if(key&&av&&av[key]){
-        var wave=av[key];
-        var patch={s:wave[0]};
-        // On deload week, also force the lower rep target so the deload actually lands
-        if(w===6)patch.r=wave[1];
-        out=Object.assign({},out,patch);
+    var seen={},ex=[];
+    day.ex.forEach(function(e){
+      if(e.isWarmup||e.pct||e.r==='max'){seen[e.n]=1;ex.push(e);return;} // main lifts and tests are already set
+      var out=Object.assign({},e),fin=e.n==='Face Pull';
+      // 1. WEEKLY VOLUME — build from week 2 to 8, taper in week 9, cut on deloads
+      if(w!==TEST_WK){
+        if(e.v&&(w===4||w===5||w===8))out.s+=1;
+        if(w===6||w===9)out.s=Math.max(2,out.s-1);
       }
-
-      // 2. EQUIPMENT SWAP (Bodyweight track)
+      // 2. BODYWEIGHT TRACK — zero-equipment version, never the same move twice in a session
       if(trk.minimal){
-        // Anti-rotation slot: Side Plank on squat/press days, Shoulder Taps on pull/lunge days
-        var swapped=out.n==='Pallof Press'?(/Squat|Press|Full Body B/.test(day.name)?'Side Plank':'Shoulder Taps'):applyTrackSwap(out.n);
-        if(swapped!==out.n)out=Object.assign({},out,{n:swapped});
+        out.n=e.n==='Pallof Press'?(/Squat|Press|Lower 2|Upper/.test(day.name)?'Side Plank':'Shoulder Taps'):applyTrackSwap(e.n);
+        if(out.n!==e.n)out.note=libNote(out.n);
+        if(seen[out.n])return;
       }
-
-      // 3. GOAL TRACK VOLUME — never below 2 sets, Face Pull always full
-      if(trk.volMult!==1&&out.n!=='Face Pull'&&out.n!=='Prone Y-T-W Raises'&&typeof out.s==='number'&&out.s>1){
-        var newSets=Math.max(2,Math.round(out.s*trk.volMult));
-        if(newSets!==out.s)out=Object.assign({},out,{s:newSets});
-      }
-      // Post-test deload: half the normal sets, same exercises
-      if(w===10)out=Object.assign({},out,{s:Math.max(1,Math.round(out.s/2))});
+      // 3. GOAL TRACK VOLUME — never below 2 sets, finisher always full
+      if(trk.volMult!==1&&!fin&&out.s>1)out.s=Math.max(2,Math.round(out.s*trk.volMult));
+      if(w===LAST_WK)out.s=Math.max(1,Math.round(out.s/2));
       // 4. Timed holds use seconds, not reps
-      if(isHold(out.n))out=Object.assign({},out,{r:isDeloadWk?20:HOLD_SECS[out.n]});
-      return out;
-    })});
+      out.r=fitReps(e.n,out.n,out.r);
+      if(isHold(out.n))out.r=isDeloadW(w)?20:HOLD_SECS[out.n];
+      seen[out.n]=1;ex.push(out);
+    });
+    return applyExSwaps(Object.assign({},day,{ex:ex}));
   });
   // Day swap chosen from the heavy-day warning (still exactly 7 days)
   var sw=activeDaySwap();
   if(sw){var tmp=built[sw.a];built[sw.a]=built[sw.b];built[sw.b]=tmp;}
-  // 5. INJURY REBUILD — swap or drop anything that loads a sore area
+  // INJURY REBUILD — swap or drop anything that loads a sore area
   var areas=activeInj();
   return areas.length?built.map(function(d){return (d.rest||!d.ex)?d:injRebuildDay(d,areas);}):built;
 }
@@ -1488,7 +1356,7 @@ var INJ_AVOID={
   ribs:[// Zercher: bar sits against the torso
         'Zercher Squat','Zercher Lunge','Zercher Carry',
         // every carry: braces and grips against the ribcage
-        'Farmer Carry','Plate Farmer Carry','Suitcase Carry','Overhead Carry','Bear Crawl','Sled Push','Prowler Drag',
+        'Dead Hang','Farmer Carry','Plate Farmer Carry','Suitcase Carry','Overhead Carry','Bear Crawl','Sled Push','Prowler Drag',
         // planks + leg raises + direct trunk work
         'Plank','Side Plank','Shoulder Taps','Hanging Leg Raise','Hanging Knee Raise','Lying Leg Raise','Ab Wheel Rollout',
         // rotation / anti-rotation through the ribs
@@ -1497,7 +1365,7 @@ var INJ_AVOID={
         'Goblet Squat','Rope Climb'],
   shoulder:['Overhead Press','Push Press','Z Press','Pike Push-Up','Dips','Barbell Bench Press','Dumbbell Bench Press','Push-Ups',
         'Pull-Ups','Chin-Ups','Towel Pull-Ups','Assisted Pull-Ups','Lat Pulldown','Straight Arm Pulldown','Rope Climb',
-        'Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam',
+        'Dead Hang','Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam',
         'Overhead Triceps Extension'],
   knee:['Zercher Squat','Front Squat','Back Squat','Goblet Squat','Cossack Squat','Bulgarian Split Squat','Reverse Lunge',
         'Weighted Lunge','Zercher Lunge','Step-Up','Box Jump','Broad Jump','Depth Jump','Hill Sprints','Sled Push','Prowler Drag'],
@@ -1525,8 +1393,8 @@ function injRebuildDay(day,areas){
     var pl=EX_LIB.filter(function(x){return x.n===pick;})[0];
     var ne=Object.assign({},e,{n:pick,injSwap:e.n,
       note:'Swapped in for '+e.n+' (working around '+injAreaNames(areas)+'). '+(pl?pl.note:'')});
-    if(ne.pct){delete ne.pct;ne.backoff=null;ne.wu=1;ne.s=wk()===10?2:3;ne.r=8;ne.rir=2;ne.rest=120;} // main-lift slot becomes rep-based
-    if(isHold(pick))ne.r=HOLD_SECS[pick]; else if(isHold(e.n)||ne.r==='max')ne.r=10;
+    if(ne.pct){delete ne.pct;ne.backoff=null;ne.wu=1;ne.s=wk()===LAST_WK?2:3;ne.r=8;ne.rir=2;ne.rest=120;} // main-lift slot becomes rep-based
+    ne.r=ne.r==='max'?10:fitReps(e.n,pick,ne.r);
     out.push(ne);
   });
   return Object.assign({},day,{ex:out,injDropped:dropped});
@@ -1563,16 +1431,16 @@ var S={
   onboarded:false, name:'Athlete', daysPerWeek:3, track:'inseason',
   belt:'white', stripes:0, xp:0, lastSessXP:0,
   dayIdx:0, orms:{}, prs:{}, workouts:[], startDate:null, lastLogin:null,
-  bjjDays:[], daySwap:null,
+  bjjDays:[], daySwap:null, exSwaps:{},
   block:1, deload:false, blockStart:0,
   // Progressive overload tracking
-  // pctBump: {exerciseName: ±pct, -10 to +10} — added on top of the program's weekly %1RM (not on deload/test week)
+  // pctBump: {exerciseName: ±pct, -10 to +10} — added on top of the program's weekly %1RM (not on deload/test weeks)
   // dpState: {exerciseName: {reps, hitTopTwice, weight}} — double progression state for accessories
   pctBump:{}, dpState:{},
 };
 function saveLocal(){ try{localStorage.setItem('rs5',JSON.stringify(S));}catch(e){} }
 function save(){ S._ts=Date.now(); saveLocal(); queueSync(); }
-function load(){ try{var d=localStorage.getItem('rs5');if(d)S=Object.assign({},S,JSON.parse(d));}catch(e){} }
+function load(){ try{var d=localStorage.getItem('rs5');if(d)S=Object.assign({},S,JSON.parse(d));}catch(e){} migrateProg(); }
 function td(){ var d=new Date(),p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); } // phone's local date, rolls over at local midnight
 function round25(n){ return Math.round(n/2.5)*2.5; }
 
@@ -1678,7 +1546,7 @@ function renderBelt(){
 }
 
 // ── GOAL TRACKS ────────────────────────────────────────────────
-// Emphasis layer on top of the existing 9-week block. Adjusts volume
+// Emphasis layer on top of the 11-week block. Adjusts volume
 // and intensity without changing program structure.
 //   volMult   — multiplies accessory sets (fewer sets = less fatigue)
 //   pctAdj    — adds/subtracts from primary lift %1RM
@@ -1719,11 +1587,11 @@ var MINIMAL_SWAPS={
   'Hanging Leg Raise':['Lying Leg Raise',0],'Hanging Knee Raise':['Lying Leg Raise',0],'Ab Wheel Rollout':['Plank',0],
   'Pallof Press':['Shoulder Taps',0],'Half-Kneeling Band Chop':['Shoulder Taps',0],'Cable Anti-Rotation Hold':['Side Plank',0],
   // Carries / conditioning
-  'Farmer Carry':['Bear Crawl',0],'Plate Farmer Carry':['Bear Crawl',0],'Suitcase Carry':['Bear Crawl',0],
+  'Dead Hang':['Bear Crawl',0],'Farmer Carry':['Bear Crawl',0],'Plate Farmer Carry':['Bear Crawl',0],'Suitcase Carry':['Bear Crawl',0],
   'Zercher Carry':['Bear Crawl',0],'Overhead Carry':['Bear Crawl',0],'Sled Push':['Hill Sprints',0],'Prowler Drag':['Hill Sprints',0],
   // Neck + arms
   'Neck Harness Extension':['Manual Neck Isometrics',0],'Plate Neck Curl':['Manual Neck Isometrics',0],'Band Neck Isometrics':['Manual Neck Isometrics',0],
-  'Hammer Curl':['Towel Door Curl',0],'Towel Curl':['Towel Door Curl',0],
+  'Dumbbell Curl':['Towel Door Curl',0],'Hammer Curl':['Towel Door Curl',0],'Towel Curl':['Towel Door Curl',0],
   'Close-Grip Bench Press':['Close-Grip Push-Up',0],'Overhead Triceps Extension':['Close-Grip Push-Up',0],
   // Prehab finisher (stays last)
   'Face Pull':['Prone Y-T-W Raises',0],
@@ -1801,16 +1669,16 @@ function renderBJJDays(){
   }).join('');
 }
 function isHeavyDay(day){
-  return wk()!==10&&!day.rest&&day.ex.some(function(e){return e.pct&&(e.n==='Trap Bar Deadlift'||e.n==='Zercher Squat');});
+  return isHeavyW(wk())&&!day.rest&&day.ex.some(function(e){return e.pct&&(e.slot==='hinge'||e.slot==='squat');});
 }
 // S.daySwap trades two days inside one program week; it expires with that week
 function activeDaySwap(){
   var x=S.daySwap;
-  return x&&wk()!==9&&x.week===Math.floor((S.dayIdx||0)/7)&&x.plan===S.daysPerWeek?x:null;
+  return x&&wk()!==TEST_WK&&x.week===Math.floor((S.dayIdx||0)/7)&&x.plan===S.daysPerWeek?x:null;
 }
 function nextUpperIdx(days,cur){
-  if(wk()===9)return -1;
-  for(var i=cur+1;i<days.length;i++)if(!days[i].rest&&days[i].name.indexOf('Pull + Press')!==-1)return i;
+  if(wk()===TEST_WK)return -1;
+  for(var i=cur+1;i<days.length;i++)if(!days[i].rest&&/Press|Grip/.test(days[i].name)&&!isHeavyDay(days[i]))return i;
   return -1;
 }
 function swapHeavyDay(){
@@ -1835,9 +1703,9 @@ function renderHeavyWarn(){
   }
   if((S.bjjDays||[]).indexOf(wd)===-1||!isHeavyDay(day))return;
   var j=nextUpperIdx(days,cur);
-  el.innerHTML='<div style="font-weight:800;font-size:var(--sm);">Heavy '+(day.ex.some(function(e){return e.pct&&e.n==='Zercher Squat';})?'squat':'hinge')+' on a BJJ day</div>'+
-    '<div style="font-size:var(--xs);color:var(--mu);margin-top:2px;line-height:1.5;">You usually roll on '+wd+'. '+
-      (j>=0?'Want to do your next upper day instead?':'There\'s no upper day left to swap with this week, so go easier or lift well before class.')+'</div>'+
+  el.innerHTML='<div style="font-weight:800;font-size:var(--sm);">Heavy '+(day.ex.some(function(e){return e.pct&&e.slot==='squat';})?'squat':'hinge')+' on a mat day</div>'+
+    '<div style="font-size:var(--xs);color:var(--mu);margin-top:2px;line-height:1.5;">You\'re usually on the mat on '+wd+'. '+
+      (j>=0?'Want to do your next upper-body-focused day instead?':'There\'s no easier day left to swap with this week, so go easier or lift well before class.')+'</div>'+
     (j>=0&&!AWO?'<button class="btn btn-s" onclick="swapHeavyDay()" style="margin-top:var(--g3);">Swap with '+days[j].name+'</button>':'');
   el.style.display='';
 }
@@ -1872,8 +1740,8 @@ function renderHome(){
   document.getElementById('h-greet').textContent=g+', '+S.name;
   var w=wk();
   var done=blockDone();
-  var wc=w===9?'#e2bf73':isDeloadW(w)?'#3498db':'var(--red)';
-  var wl=done?blockLbl()+' COMPLETE':w===10?'DELOAD WEEK':w===9?blockLbl()+' · WEEK 9 — TEST WEEK':w===6?blockLbl()+' · WEEK '+w+' DELOAD':blockLbl()+' · WEEK '+w+' OF 9';
+  var wc=w===TEST_WK?'#e2bf73':isDeloadW(w)?'#3498db':'var(--red)';
+  var wl=done?blockLbl()+' COMPLETE':blockLbl()+' · WEEK '+w+' OF '+LAST_WK+' · '+weekType(w);
   var wlEl=document.getElementById('h-week-lbl');
   wlEl.textContent=wl;wlEl.style.color=wc;
   // Banner
@@ -1910,9 +1778,8 @@ function renderHome(){
   document.getElementById('h-sets').textContent=totalSets;
   document.getElementById('h-prs').textContent=Object.keys(S.prs||{}).length;
   // ORMs
-  var ODEFS={'Trap Bar Deadlift':0,'Zercher Squat':0,'Dumbbell Bench Press':0};
-  var orms=Object.assign({},ODEFS,S.orms||{});
-  document.getElementById('h-orm-list').innerHTML=Object.keys(ODEFS).map(function(k){
+  var orms=S.orms||{};
+  document.getElementById('h-orm-list').innerHTML=mainLifts().map(function(k){
     var v=orms[k];
     return '<div class="prf"><span>'+k+'</span><span style="font-weight:700;">'+(v?v+' lb':'—')+'</span></div>';
   }).join('');
@@ -1925,7 +1792,7 @@ function renderHome(){
 }
 
 // ── BLOCK COMPLETE → DELOAD WEEK → NEXT BLOCK ──────────────────
-// Best week 9 test this block: a true single counts as-is, 2+ reps use the Epley estimate
+// Best week 10 test this block: a true single counts as-is, 2+ reps use the Epley estimate
 function testedORM(n){
   var best=0;
   (S.workouts||[]).slice(S.blockStart||0).forEach(function(wo){
@@ -1943,9 +1810,9 @@ function testedORM(n){
 function openBlockDone(){
   var bw=curTrack().minimal;
   document.getElementById('block-title').textContent='Block '+(S.block||1)+' Complete';
-  document.getElementById('block-sub').textContent='9 weeks done. Next is an easy deload week, then Block '+((S.block||1)+1)+'.';
+  document.getElementById('block-sub').textContent=TEST_WK+' weeks done. Next is an easy deload week, then Block '+((S.block||1)+1)+'.';
   document.getElementById('block-orm-wrap').style.display=bw?'none':'';
-  document.getElementById('block-orm-list').innerHTML=bw?'':PRIMARY_LIFTS.map(function(n){
+  document.getElementById('block-orm-list').innerHTML=bw?'':mainLifts().map(function(n){
     var cur=S.orms[n]||0,t=testedORM(n);
     return '<div style="margin-bottom:var(--g3);"><div style="font-size:var(--xs);color:var(--mu);margin-bottom:4px;">'+n+
       ' &middot; tested '+(t?t+' lb':'—')+' &middot; current '+(cur?cur+' lb':'—')+'</div>'+
@@ -1961,7 +1828,7 @@ function acceptBlock(){
   });
   S.pctBump={}; // earned bumps are already part of the new 1RMs
   S.daySwap=null;
-  S.deload=true;S.dayIdx=63;
+  S.deload=true;S.dayIdx=TEST_WK*7;
   save();
   closeOv('ov-block-done');
   goScr('today');
@@ -1982,8 +1849,8 @@ function renderToday(){
   var w=wk();
   var done=blockDone();
   if(done)day={name:'Block complete',rest:true,ex:[]};
-  document.getElementById('td-tag').textContent=done?blockLbl()+' · WEEK 9 DONE':
-    (w===10?'DELOAD WEEK':((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w)+' · DAY '+((S.dayIdx%days.length)+1);
+  document.getElementById('td-tag').textContent=done?blockLbl()+' · WEEK '+TEST_WK+' DONE':
+    ((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' · '+weekType(w)+' · DAY '+((S.dayIdx%days.length)+1);
   document.getElementById('td-title').textContent=day.name;
   document.getElementById('td-sub').textContent=day.rest?'Rest / Roll light':day.ex.length+' exercises';
   var startBtn=document.getElementById('td-start-btn');
@@ -1995,7 +1862,7 @@ function renderToday(){
     curTrack().minimal?'Tap Start when you\'re ready. No equipment needed.':'Tap Start when you\'re ready. Your weights are already loaded.';
   document.getElementById('td-nogym-btn').style.display=(day.rest||curTrack().minimal)?'none':'';
   if(done){
-    document.getElementById('td-sub').textContent='9 weeks done';
+    document.getElementById('td-sub').textContent=TEST_WK+' weeks done';
     document.getElementById('td-purpose').textContent='Next up: an easy deload week, then Block '+((S.block||1)+1)+'.';
     document.getElementById('td-preview').innerHTML='<button class="btn btn-p" onclick="openBlockDone()">'+(curTrack().minimal?'Start deload week':'Confirm 1RMs + start deload')+'</button>';
     document.getElementById('td-perf').innerHTML='';
@@ -2043,17 +1910,17 @@ function effectiveORM(name){
 }
 
 // Program %1RM for a primary lift + any earned progressive-overload bump.
-// Deload (wk6) and test week (wk9) always use the program % as written.
+// Deloads (wk6, wk11) and test week (wk10) always use the program % as written.
 function topSetPct(e){
   var w=wk();
-  if(isDeloadW(w)||w===9)return e.pct;
+  if(isDeloadW(w)||w===TEST_WK)return e.pct;
   var bump=(S.pctBump&&S.pctBump[e.n])||0;
   return Math.min(95,e.pct+bump);
 }
 
 // One expandable row per exercise; warm-up moves grouped into a single row
 // Timed holds (planks) are logged in seconds instead of reps
-var HOLD_SECS={'Plank':30,'Side Plank':30};
+var HOLD_SECS={'Plank':30,'Side Plank':30,'Dead Hang':30};
 function isHold(n){ return !!HOLD_SECS[n]; }
 function fmtReps(n,r){ return isHold(n)?r+'s':r; }
 // "Watch a demo": opens a YouTube search for the exercise (no hosting, no copying videos)
@@ -2086,7 +1953,8 @@ function renderTodayPreview(){
     }
     return '<details class="acc"><summary><span style="font-weight:600;">'+String.fromCharCode(65+i)+'. '+e.n+'</span>'+
       '<span class="acc-v">'+(wStr||e.s+'×'+fmtReps(e.n,e.r))+'</span></summary>'+
-      '<div class="acc-b">'+(e.pct?'<span class="tag">Main lift</span>':'')+exDetailLine(e)+(e.note?'<br>'+e.note:'')+'<br>'+demoLink(e.n)+'</div></details>';
+      '<div class="acc-b">'+(e.pct?'<span class="tag">Main lift</span>':'')+exDetailLine(e)+(e.note?'<br>'+e.note:'')+'<br>'+demoLink(e.n)+
+      (AWO||e.injSwap?'':'<br><button class="lnk" onclick="openSwapFor(\''+e.n.replace(/'/g,"\\'")+'\')" style="padding:var(--g2) 0 0;">Swap this exercise</button>')+'</div></details>';
   }).join('');
   prev.innerHTML=html;
 }
@@ -2111,7 +1979,13 @@ function renderProgram(){
   var days=getProgDays();
   var done=blockDone(),cur=done?-1:S.dayIdx%days.length;
   var w=wk();
-  document.getElementById('prog-week-lbl').textContent=(done?blockLbl()+' COMPLETE':w===10?'DELOAD WEEK':((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' OF 9')+' · '+(S.daysPerWeek)+'-DAY PROGRAM';
+  document.getElementById('prog-week-lbl').textContent=(done?blockLbl()+' COMPLETE':((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' OF '+LAST_WK+' · '+weekType(w))+' · '+(S.daysPerWeek)+'-DAY PROGRAM';
+  document.getElementById('prog-purpose').textContent=(done?'Week '+TEST_WK+' is done.':weekBlurb(w))+' Tap a day to see its exercises.';
+  var sws=Object.keys(S.exSwaps||{}),swEl=document.getElementById('prog-swaps');
+  swEl.style.display=sws.length?'':'none';
+  swEl.innerHTML='<div class="clbl">MY SWAPS</div>'+sws.map(function(k,i){
+    return '<div class="pl"><span>'+k+' &rarr; <strong>'+S.exSwaps[k]+'</strong></span><button class="lnk" onclick="undoExSwap('+i+')">Undo</button></div>';
+  }).join('');
   document.getElementById('prog-days').innerHTML=days.map(function(day,i){
     var isTd=i===cur;
     var wuN=day.ex.filter(function(e){return e.isWarmup;}).length;
@@ -2158,6 +2032,23 @@ function renderProgress(){
 
 // ── WORKOUT LOGGER ─────────────────────────────────────────────
 var AWO=null,woInt=null,woStart=null;
+
+// Accessory progress is stored per exercise: plain name = heavy weeks, name|L = light weeks
+function dpKey(n){ return isLightW(wk())?n+'|L':n; }
+function isFixedReps(n){ // carries and neck isometrics: reps never climb
+  if(/Isometrics$/.test(n))return true;
+  return !isHold(n)&&EX_LIB.some(function(x){return x.n===n&&x.c==='Carry & Grip';});
+}
+function repTop(n,lo){ return isHold(n)?60:isFixedReps(n)?lo:lo+(lo<=8?2:lo<=12?3:5); }
+// This week type's numbers, or the other week type's weight converted to this rep target
+function dpFor(n,r){
+  var st=S.dpState||{},k=dpKey(n);
+  if(st[k])return st[k];
+  var o=st[k===n?n+'|L':n];
+  if(!o)return null;
+  if(typeof r!=='number'||!o.w||isFixedReps(n)||isHold(n))return {reps:r,w:o.w||0};
+  return {reps:r,w:round25(o.w*(1+(o.reps||r)/30)/(1+r/30))};
+}
 
 function buildSets(e){
   // DYNAMIC WARMUP items — no weight/reps tracking, just a single check-off
@@ -2206,17 +2097,14 @@ function buildSets(e){
       }
     }
   } else {
-    // ACCESSORY — use dpState if available, otherwise last logged weight for this exercise
-    // EXCEPTION: on deload week (6), the program's reduced reps win so the deload actually lands
-    var isDeloadWeek=isDeloadW(wk());
-    var dp=S.dpState&&S.dpState[e.n];
-    var targetReps=(dp&&!isDeloadWeek)?dp.reps:e.r;
+    // ACCESSORY — double progression, tracked separately for heavy and light weeks (different rep ranges)
+    var w0=wk(),dl=isDeloadW(w0),dp=dpFor(e.n,e.r),num=typeof e.r==='number';
+    var targetReps=(dp&&num&&!dl&&w0!==TEST_WK)?Math.max(e.r,Math.min(dp.reps,curTrack().minimal&&!dp.w?25:repTop(e.n,e.r))):e.r;
     var targetW='';
     if(dp&&dp.w){
-      // Deload also drops the weight ~15%
-      targetW=isDeloadWeek?round25(dp.w*0.85):dp.w;
-    } else {
-      // Find last logged weight for this exercise
+      targetW=dl?round25(dp.w*(w0===6?0.9:0.85)):dp.w; // semi-deload ~10% lighter, full deload ~15%
+    } else if(!dp){
+      // Find best logged weight for this exercise
       var lastW=0;
       (S.workouts||[]).forEach(function(wo){
         wo.ex.forEach(function(ex){
@@ -2244,7 +2132,7 @@ function startWorkout(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
   if(day.rest)return;
-  AWO={date:td(),dayName:day.name,ex:day.ex.map(function(e){return{n:e.n,sets:buildSets(e),rest:e.rest||90,note:e.note||'',isPrimary:!!e.pct,isWarmup:!!e.isWarmup};}),dMin:0};
+  AWO={date:td(),dayName:day.name,ex:day.ex.map(function(e){return{n:e.n,p:e.isWarmup?null:planOf(e),sets:buildSets(e),rest:e.rest||90,note:e.note||'',isPrimary:!!e.pct,isWarmup:!!e.isWarmup};}),dMin:0};
   launchWO(day.name);
 }
 
@@ -2255,10 +2143,10 @@ function startWorkout(){
 function noGymSession(){
   return [
     ...wuGeneral(),
-    {n:'Broad Jump',wu:0,s:4,r:3,rest:60,note:'POWER — explosive hip extension for shots. Stick the landing, full reset each rep.'},
+    {n:'Broad Jump',wu:0,s:4,r:3,rest:60,note:'POWER — jump forward as far as you can. Stick the landing, full reset each rep.'},
     {n:'Bulgarian Split Squat',wu:0,s:3,r:10,rest:90,note:'LEGS — bodyweight, rear foot on a couch or chair. Per leg, slow 3-sec descent.'},
-    {n:'Single-Leg Glute Bridge',wu:0,s:3,r:12,rest:90,note:'HINGE — per leg. Drive through the heel, pause 1 sec at the top. Bridge-out power.'},
-    {n:'Push-Ups',wu:0,s:3,r:15,rest:90,note:'PUSH — frames and pushing off the mat. Stop 1-2 reps before failure.'},
+    {n:'Single-Leg Glute Bridge',wu:0,s:3,r:12,rest:90,note:'HINGE — per leg. Drive through the heel, pause 1 sec at the top.'},
+    {n:'Push-Ups',wu:0,s:3,r:15,rest:90,note:'PUSH — chest and triceps. Stop 1-2 reps before failure.'},
     {n:'Doorframe Row',wu:0,s:3,r:12,rest:90,note:'PULL — grip both sides of a sturdy door frame, lean back, row your chest to the frame. Walk feet in to make it harder.'},
     {n:'Lying Leg Raise',wu:0,s:3,r:12,rest:60,note:'CORE — floor version of the Hanging Leg Raise. Low back flat, slow lower.'},
     {n:'Bear Crawl',wu:0,s:3,r:1,rest:45,note:'CARRY — ~20m per set, knees 1 inch off the floor. Shoulder and grip endurance.'},
@@ -2596,7 +2484,7 @@ function applyProgressiveOverload(savedWorkout){
         // For primary top set: use actual weight as 1RM reference if r<=3
         if(r<=3&&w>(S.orms[ex.n]||0)){
           S.orms[ex.n]=w;
-        } else if(est>(S.orms[ex.n]||0)&&(!tooHeavy||!S.orms[ex.n]||wk()===9)){ // a higher estimate must not cancel the -2.5%
+        } else if(est>(S.orms[ex.n]||0)&&(!tooHeavy||!S.orms[ex.n]||wk()===TEST_WK)){ // a higher estimate must not cancel the -2.5%
           S.orms[ex.n]=est;
         }
       } else if(!isPrimary&&est>(S.orms[ex.n]||0)){
@@ -2614,10 +2502,10 @@ function applyProgressiveOverload(savedWorkout){
       var loggedRIR=parseFloat(topSet.rir);
       // Deload and test weeks don't change the bump — easy sets are expected there
       var w=wk();
-      if(isDeloadW(w)||w===9)return;
+      if(isDeloadW(w)||w===TEST_WK)return;
       var curBump=S.pctBump[ex.n]||0,newBump=curBump;
       if(tooHeavy)newBump=Math.max(-10,curBump-2.5);
-      else if(loggedRIR>=(TARGET_RIR+2))newBump=Math.min(10,curBump+2);
+      else if(loggedRIR>=(TARGET_RIR+2)&&isHeavyW(w))newBump=Math.min(10,curBump+2);
       if(newBump!==curBump){
         S.pctBump[ex.n]=newBump;
         feedback.push(ex.n+(tooHeavy?': maxed out or missed reps, so your next top set drops 2.5%':': felt easy, so your next top set goes up '+(newBump-curBump)+'%')+
@@ -2626,43 +2514,31 @@ function applyProgressiveOverload(savedWorkout){
         feedback.push(ex.n+': holding at '+(curBump>0?'+':'')+curBump+'% vs the program');
       }
     } else {
-      if(isDeloadW(wk()))return; // deloads are light on purpose; the next week resumes from the pre-deload weights
+      if(isDeloadW(wk())||wk()===TEST_WK)return; // light on purpose; the next week resumes from the earlier weights
       var workSets=ex.sets.filter(function(s){return (s.type==='work'||s.type==='bo')&&s.done;});
       if(!workSets.length)return;
-      var dp=S.dpState[ex.n];
-      if(!dp){
-        var loggedReps=workSets[workSets.length-1].r||0;
-        var loggedW2=parseFloat(workSets[workSets.length-1].w)||0;
-        S.dpState[ex.n]={reps:loggedReps,w:loggedW2,hitTopCount:0};
+      var last=workSets[workSets.length-1],r=parseFloat(last.r)||0,w3=parseFloat(last.w)||0,k=dpKey(ex.n);
+      var prev=S.dpState[k],plan=ex.p&&typeof ex.p.r==='number'?ex.p.r:null;
+      var lo=plan||(prev&&prev.reps)||r,top=repTop(ex.n,lo),target=prev?Math.max(lo,Math.min(prev.reps,top)):lo;
+      var hits=(prev&&prev.hitTopCount)||0;
+      if(isHold(ex.n)){
+        S.dpState[k]={reps:Math.min(60,r>=target?r+5:Math.max(lo,r)),w:w3,hitTopCount:0};
         return;
       }
-      var topSetW=parseFloat(workSets[workSets.length-1].w)||dp.w||0;
-      var topSetR=workSets[workSets.length-1].r||dp.reps||0;
-      var repCeiling=Math.min(10,dp.reps+2);
-      if(topSetR>=repCeiling){
-        dp.hitTopCount=(dp.hitTopCount||0)+1;
-      } else {
-        dp.reps=Math.min(repCeiling,topSetR+1);
-        dp.hitTopCount=0;
-        dp.w=topSetW;
-        S.dpState[ex.n]=dp;
-        feedback.push(ex.n+': reps up to '+dp.reps+' next session');
+      if(r<top){
+        var nr=r>=lo?r+1:lo;
+        S.dpState[k]={reps:nr,w:w3,hitTopCount:0};
+        if(nr>target)feedback.push(ex.n+': reps up to '+nr+' next time');
         return;
       }
-      if(dp.hitTopCount>=2){
-        var increment=5;
-        var newW=topSetW+increment;
-        var baseReps=Math.max(4,repCeiling-2);
-        dp.reps=baseReps;
-        dp.w=newW;
-        dp.hitTopCount=0;
-        S.dpState[ex.n]=dp;
-        feedback.push(ex.n+': weight → '+newW+' lb, reps reset to '+baseReps);
-      } else {
-        dp.reps=topSetR;
-        dp.w=topSetW;
-        S.dpState[ex.n]=dp;
+      hits++;
+      if(hits<2){S.dpState[k]={reps:Math.max(top,Math.min(r,25)),w:w3,hitTopCount:hits};return;}
+      if(!w3&&(isFixedReps(ex.n)||curTrack().minimal)){ // no weight to add: more reps, or hold steady
+        S.dpState[k]={reps:isFixedReps(ex.n)?lo:Math.min(25,r+1),w:0,hitTopCount:isFixedReps(ex.n)?0:1};
+        return;
       }
+      S.dpState[k]={reps:lo,w:w3+5,hitTopCount:0};
+      feedback.push(ex.n+': weight up to '+(w3+5)+' lb, reps back to '+lo);
     }
   });
 
@@ -2763,9 +2639,8 @@ function stopRest(){clearInterval(restInt);document.getElementById('rest-ov').cl
 
 // ── ORMs ───────────────────────────────────────────────────────
 function openORMInputs(){
-  var defs={'Trap Bar Deadlift':0,'Zercher Squat':0,'Dumbbell Bench Press':0};
-  var orms=Object.assign({},defs,S.orms||{});
-  document.getElementById('orm-inputs').innerHTML=Object.keys(defs).map(function(k){
+  var orms=S.orms||{};
+  document.getElementById('orm-inputs').innerHTML=mainLifts().map(function(k){
     return '<div style="margin-bottom:var(--g3);"><div style="font-size:var(--xs);color:var(--mu);margin-bottom:4px;">'+k+'</div>'+
       '<input class="si" data-orm="'+k+'" type="number" inputmode="decimal" value="'+(orms[k]||'')+'" placeholder="lb" style="border-radius:var(--rs);padding:11px var(--g4);width:100%;text-align:left;"></div>';
   }).join('');
@@ -2884,7 +2759,8 @@ function pullAndMerge(){
       var remote=r.data&&r.data.state;
       if(!remote){ if(S.onboarded)return pushState().then(function(){return false;}); return false; }
       if(!S.onboarded||(remote._ts||0)>(S._ts||0)){
-        S=Object.assign({},S,remote);
+        S=Object.assign({},S,{prog:0},remote);
+        migrateProg();
         saveLocal();lastSync=new Date();
         return true;
       }
