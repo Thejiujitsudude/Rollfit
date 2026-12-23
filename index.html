@@ -614,6 +614,13 @@ const EX_LIB=[
   {n:'Single-Leg Glute Bridge',c:'Hinge',         note:'Glutes and hamstrings, one leg at a time. No equipment needed.'},
   {n:'Single-Leg RDL',        c:'Hinge',          note:'One-leg hinge. Hips square, back flat, move slowly. Builds hamstrings and balance.'},
   {n:'Nordic Curl',           c:'Hinge',          note:'Kneel with your feet held down and lower yourself as slowly as you can. Hamstrings at the knee.'},
+  {n:'Seated Leg Curl',      c:'Hinge',         note:'Hamstrings at the knee. Hips pinned to the seat, curl down, then 3 seconds back up.'},
+  {n:'Lying Leg Curl',       c:'Hinge',         note:'Hamstrings at the knee, face down. Hips stay on the pad. Slow on the way back.'},
+  {n:'Sliding Leg Curl',     c:'Hinge',         note:'On your back, heels on a towel on a smooth floor. Hips up, slide your heels out slowly, then pull them back in.'},
+  {n:'Hip Adduction',        c:'Squat',         note:'Inner thighs and groin. Squeeze the pads together, then open slowly. Start light and stop before it pinches.'},
+  {n:'Copenhagen Adduction', c:'Squat',         note:'Inner thighs, each side. Side plank with your top knee on a chair or couch, lift your hips, lower slowly.'},
+  {n:'Hip Abduction',        c:'Squat',         note:'Outer hips and side glutes. Push the pads apart, hold 1 second, return slowly.'},
+  {n:'Side-Lying Leg Raise', c:'Squat',         note:'Outer hips, each side. Lie on your side, lift the top leg with toes forward, lower slowly.'},
 
   // SQUAT — leg drive
   {n:'Zercher Squat',         c:'Squat',          note:'Bar in your elbow crooks, chest tall. Works legs, core and upper back.'},
@@ -769,7 +776,14 @@ var SUBSTITUTES={
   'Barbell Hip Thrust':['Single-Leg Glute Bridge','Romanian Deadlift'],
   'Single-Leg Glute Bridge':['Barbell Hip Thrust','Romanian Deadlift'],
   'Single-Leg RDL':['Romanian Deadlift','Single-Leg Glute Bridge'],
-  'Nordic Curl':['Romanian Deadlift','Single-Leg RDL'],
+  'Nordic Curl':['Seated Leg Curl','Lying Leg Curl','Sliding Leg Curl'],
+  'Seated Leg Curl':['Lying Leg Curl','Nordic Curl','Sliding Leg Curl'],
+  'Lying Leg Curl':['Seated Leg Curl','Nordic Curl','Sliding Leg Curl'],
+  'Sliding Leg Curl':['Nordic Curl','Seated Leg Curl','Lying Leg Curl'],
+  'Hip Adduction':['Copenhagen Adduction','Cossack Squat'],
+  'Copenhagen Adduction':['Hip Adduction','Cossack Squat'],
+  'Hip Abduction':['Side-Lying Leg Raise','Step-Up'],
+  'Side-Lying Leg Raise':['Hip Abduction','Step-Up'],
   // SQUAT
   'Zercher Squat':['Goblet Squat','Front Squat','Back Squat'],
   'Front Squat':['Zercher Squat','Back Squat','Goblet Squat'],
@@ -870,7 +884,12 @@ var MATCH_RULES=[
   {kw:['deadlift'],ex:'Trap Bar Deadlift'},
   {kw:['hip thrust','glute bridge','bridge'],ex:'Barbell Hip Thrust'},
   {kw:['good morning'],ex:'Romanian Deadlift'},
-  {kw:['nordic','ham curl','hamstring curl','leg curl'],ex:'Nordic Curl'},
+  {kw:['nordic'],ex:'Nordic Curl'},
+  {kw:['lying leg curl','lying hamstring','prone leg curl'],ex:'Lying Leg Curl'},
+  {kw:['ham curl','hamstring curl','leg curl'],ex:'Seated Leg Curl'},
+  {kw:['copenhagen'],ex:'Copenhagen Adduction'},
+  {kw:['adduct','adductor','inner thigh'],ex:'Hip Adduction'},
+  {kw:['abduct','outer hip'],ex:'Hip Abduction'},
   {kw:['neck harness'],ex:'Neck Harness Extension'},
   {kw:['neck curl','neck flexion'],ex:'Plate Neck Curl'},
   {kw:['neck'],ex:'Band Neck Isometrics'},
@@ -1206,7 +1225,7 @@ function getProgDaysRaw(){
   // Accessory: name, sets, reps, v = gets an extra set in the biggest weeks
   function X(n,s,r,v){
     var c=(EX_LIB.filter(function(e){return e.n===n;})[0]||{}).c;
-    var small=c==='Core'||c==='Arms'||c==='Neck'||c==='Warmup'||n==='Straight Arm Pulldown';
+    var small=c==='Core'||c==='Arms'||c==='Neck'||c==='Warmup'||/^(Straight Arm Pulldown|Hip Adduction|Hip Abduction)$/.test(n)||/Leg Curl$/.test(n);
     return {n:n,wu:/^(Overhead Press|Z Press|Barbell Row|Pull-Ups|Chin-Ups|Dips|Romanian Deadlift)$/.test(n)?1:0,
       s:s,r:r,v:v?1:0,rir:isDeload?3:1,rest:c==='Carry & Grip'?45:small?60:90,
       note:libNote(n)+(n==='Band Neck Isometrics'?' 1 rep = one 10-sec hold.':'')};
@@ -1258,49 +1277,53 @@ function getProgDaysRaw(){
     ];
   }
 
+  function LC(){return X('Seated Leg Curl',3,heavy?8:12);}          // hamstrings at the knee
+  function AD(){return X('Hip Adduction',2,heavy?10:15);}           // inner thigh / groin
+  function AB(){return X('Hip Abduction',2,heavy?10:15);}           // outer hip
+
   // ── 2-DAY: full body both weeks ───────────────────────────────
   if(d===2)return heavy?[
-    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Pull-Ups',3,6,1),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),C('Farmer Carry'),NC()]),
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Pull-Ups',3,6,1),LC(),X('Hanging Leg Raise',2,8),X('Dumbbell Curl',2,8),C('Farmer Carry'),NC()]),
     REST,
-    D('Full Body 2 · Squat',wuSquat(),[ZS(),DB(),X('Romanian Deadlift',3,6),X('Cable Row',3,8,1),X('Pallof Press',2,10),H(),NI()]),
+    D('Full Body 2 · Squat',wuSquat(),[ZS(),DB(),X('Romanian Deadlift',3,6),X('Cable Row',3,8,1),AD(),X('Pallof Press',2,10),H(),NI()]),
     REST,OFF,OFF,OFF
   ]:[
-    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Dips',3,10),X('Chin-Ups',3,8,1),X('Bulgarian Split Squat',3,10),X('Hanging Leg Raise',3,12),X('Hammer Curl',2,12),C('Farmer Carry'),NC()]),
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Dips',3,10),X('Chin-Ups',3,8,1),LC(),X('Hanging Leg Raise',2,12),X('Hammer Curl',2,12),C('Farmer Carry'),NC()]),
     REST,
-    D('Full Body 2 · Squat',wuSquat(),[ZS(),DB(),X('Romanian Deadlift',3,10),X('One-Arm DB Row',3,12,1),X('Pallof Press',2,12),X('Overhead Triceps Extension',2,12),H(),NI()]),
+    D('Full Body 2 · Squat',wuSquat(),[ZS(),DB(),X('Romanian Deadlift',3,10),X('One-Arm DB Row',3,12,1),AD(),X('Pallof Press',2,12),H(),NI()]),
     REST,OFF,OFF,OFF
   ];
 
   // ── 3-DAY ─────────────────────────────────────────────────────
   if(d===3)return heavy?[
-    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Chin-Ups',3,6,1),X('Pallof Press',2,10),X('Hammer Curl',2,8),C('Farmer Carry'),NC()]),
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Chin-Ups',3,6,1),LC(),X('Pallof Press',2,10),X('Hammer Curl',2,8),C('Farmer Carry'),NC()]),
     REST,
-    D('Full Body 2 · Press',wuPush(),[DB(),X('Cable Row',3,8,1),X('Bulgarian Split Squat',3,6),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),H()]),
+    D('Full Body 2 · Press',wuPush(),[DB(),X('Cable Row',3,8,1),X('Bulgarian Split Squat',3,6),AD(),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),H()]),
     REST,
-    D('Full Body 3 · Squat',wuSquat(),[ZS(),X('Romanian Deadlift',3,6),X('Pull-Ups',3,6,1),X('Dips',3,6),X('Overhead Triceps Extension',2,10),C('Suitcase Carry'),NI()]),
+    D('Full Body 3 · Squat',wuSquat(),[ZS(),X('Romanian Deadlift',3,6),X('Pull-Ups',3,6),X('Dips',3,6,1),AB(),X('Overhead Triceps Extension',2,10),C('Suitcase Carry'),NI()]),
     REST,OFF
   ]:[
-    D('Lower',wuHinge(),[TB(),X('Bulgarian Split Squat',3,10,1),X('Hanging Leg Raise',3,12),C('Farmer Carry'),NC()]),
+    D('Lower',wuHinge(),[TB(),X('Bulgarian Split Squat',3,10),LC(),AD(),AB(),X('Hanging Leg Raise',3,12),C('Farmer Carry'),NC()]),
     REST,
-    D('Upper',wuPush(),[DB(),X('Cable Row',3,12,1),X('Overhead Press',3,10),X('Pull-Ups',3,8,1),X('Dumbbell Curl',3,12),X('Overhead Triceps Extension',2,12),H()]),
+    D('Upper',wuPush(),[DB(),X('Cable Row',3,12,1),X('Overhead Press',3,10),X('Pull-Ups',3,8,1),X('Dumbbell Curl',2,12),X('Overhead Triceps Extension',2,12),H()]),
     REST,
-    D('Full Body · Squat',wuSquat(),[ZS(),X('Romanian Deadlift',3,10,1),X('One-Arm DB Row',3,12),X('Dips',3,10),X('Pallof Press',2,12),X('Hammer Curl',2,12),C('Plate Farmer Carry'),NI()]),
+    D('Full Body · Squat',wuSquat(),[ZS(),X('Romanian Deadlift',3,10),X('One-Arm DB Row',3,12),X('Dips',3,10,1),X('Pallof Press',2,12),X('Hammer Curl',2,12),C('Plate Farmer Carry'),NI()]),
     REST,OFF
   ];
 
   // ── 4-DAY and 5-DAY (5-day adds a short grip + arms day) ──────
   var days=heavy?[
-    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Chin-Ups',3,6,1),X('Pallof Press',2,10),C('Farmer Carry'),NC()]),
-    D('Full Body 2 · Press',wuPush(),[DB(),X('Cable Row',3,8,1),X('Bulgarian Split Squat',3,6),X('Hanging Leg Raise',3,8),X('Dumbbell Curl',2,8),H()]),
+    D('Full Body 1 · Hinge',wuHinge(),[TB(),X('Overhead Press',3,6),X('Chin-Ups',3,6,1),LC(),X('Pallof Press',2,10),C('Farmer Carry'),NC()]),
+    D('Full Body 2 · Press',wuPush(),[DB(),X('Cable Row',3,8,1),X('Bulgarian Split Squat',3,6),AD(),X('Hanging Leg Raise',2,8),X('Dumbbell Curl',2,8),H()]),
     REST,
-    D('Full Body 3 · Squat',wuSquat(),[ZS(),X('Pull-Ups',3,6,1),X('Dips',3,6),X('Hanging Leg Raise',3,8),X('Overhead Triceps Extension',2,10),C('Suitcase Carry'),NI()]),
-    D('Full Body 4 · Lunge',wuSquat(),[X('Romanian Deadlift',3,6,1),X('Zercher Lunge',3,6),X('Barbell Row',3,6),X('Pallof Press',2,10),X('Hammer Curl',2,8),H()])
+    D('Full Body 3 · Squat',wuSquat(),[ZS(),X('Pull-Ups',3,6),X('Dips',3,6,1),AB(),X('Hanging Leg Raise',2,8),X('Overhead Triceps Extension',2,10),C('Suitcase Carry'),NI()]),
+    D('Full Body 4 · Lunge',wuSquat(),[X('Romanian Deadlift',3,6,1),X('Reverse Lunge',2,8),X('Floor Press',3,6),X('Barbell Row',2,6),AD(),X('Hammer Curl',2,8),H()])
   ]:[
-    D('Lower 1',wuHinge(),[TB(),X('Bulgarian Split Squat',3,10,1),X('Hanging Leg Raise',3,12),C('Farmer Carry'),NC()]),
-    D('Upper 1',wuPush(),[DB(),X('Cable Row',3,12,1),X('Overhead Press',3,10),X('Straight Arm Pulldown',2,12),X('Dumbbell Curl',3,12),X('Overhead Triceps Extension',2,12),H()]),
+    D('Lower 1',wuHinge(),[TB(),X('Bulgarian Split Squat',3,10),LC(),AD(),X('Hanging Leg Raise',3,12),C('Farmer Carry'),NC()]),
+    D('Upper 1',wuPush(),[DB(),X('Cable Row',3,12,1),X('Overhead Press',3,10),X('Straight Arm Pulldown',2,12),X('Dumbbell Curl',2,12),X('Overhead Triceps Extension',2,12),H()]),
     REST,
-    D('Lower 2',wuSquat(),[ZS(),X('Romanian Deadlift',3,10,1),X('Reverse Lunge',2,10),X('Pallof Press',2,12),C('Plate Farmer Carry'),NI()]),
-    D('Upper 2',wuPush(),[X('Pull-Ups',3,8,1),X('Dips',3,10,1),X('One-Arm DB Row',3,12),X('Z Press',2,10),X('Hammer Curl',3,12),X('Close-Grip Push-Up',2,12),H()])
+    D('Lower 2',wuSquat(),[ZS(),X('Romanian Deadlift',3,10,1),X('Reverse Lunge',2,10),AD(),AB(),X('Pallof Press',2,12),C('Plate Farmer Carry'),NI()]),
+    D('Upper 2',wuPush(),[X('Floor Press',3,10),X('Pull-Ups',3,8),X('Dips',2,10,1),X('One-Arm DB Row',2,12),X('Z Press',2,10),X('Hammer Curl',2,12),H()])
   ];
   days.push(d===5?
     D('Grip + Arms',wuGeneral(),[X('Towel Pull-Ups',3,5),X('Side Plank',2,30),X('Dumbbell Curl',2,heavy?8:12),X('Overhead Triceps Extension',2,heavy?10:12),C('Suitcase Carry')]):REST);
@@ -1353,7 +1376,8 @@ function getProgDays(){
 // Face Pull / Prone Y-T-W finisher are never touched. Stays on until cleared.
 var INJ_AREAS=[['ribs','Ribs / Torso'],['shoulder','Shoulder'],['knee','Knee'],['back','Back'],['neck','Neck']];
 var INJ_AVOID={
-  ribs:[// Zercher: bar sits against the torso
+  ribs:['Copenhagen Adduction', // side plank position
+        // Zercher: bar sits against the torso
         'Zercher Squat','Zercher Lunge','Zercher Carry',
         // every carry: braces and grips against the ribcage
         'Dead Hang','Farmer Carry','Plate Farmer Carry','Suitcase Carry','Overhead Carry','Bear Crawl','Sled Push','Prowler Drag',
@@ -1363,11 +1387,11 @@ var INJ_AVOID={
         'Pallof Press','Half-Kneeling Band Chop','Cable Anti-Rotation Hold','Medicine Ball Rotational Slam','Medicine Ball Slam',
         // weight held against the chest / rope across the torso
         'Goblet Squat','Rope Climb'],
-  shoulder:['Overhead Press','Push Press','Z Press','Pike Push-Up','Dips','Barbell Bench Press','Dumbbell Bench Press','Push-Ups',
+  shoulder:['Copenhagen Adduction','Overhead Press','Push Press','Z Press','Pike Push-Up','Dips','Barbell Bench Press','Dumbbell Bench Press','Push-Ups',
         'Pull-Ups','Chin-Ups','Towel Pull-Ups','Assisted Pull-Ups','Lat Pulldown','Straight Arm Pulldown','Rope Climb',
         'Dead Hang','Hanging Leg Raise','Hanging Knee Raise','Ab Wheel Rollout','Overhead Carry','Medicine Ball Slam','Medicine Ball Rotational Slam',
         'Overhead Triceps Extension'],
-  knee:['Zercher Squat','Front Squat','Back Squat','Goblet Squat','Cossack Squat','Bulgarian Split Squat','Reverse Lunge',
+  knee:['Copenhagen Adduction','Nordic Curl','Zercher Squat','Front Squat','Back Squat','Goblet Squat','Cossack Squat','Bulgarian Split Squat','Reverse Lunge',
         'Weighted Lunge','Zercher Lunge','Step-Up','Box Jump','Broad Jump','Depth Jump','Hill Sprints','Sled Push','Prowler Drag'],
   back:['Trap Bar Deadlift','Sumo Deadlift','Conventional Deadlift','Romanian Deadlift','Dumbbell RDL','Single-Leg RDL',
         'Kettlebell Swing','Single-Arm KB Swing','Back Squat','Front Squat','Zercher Squat','Barbell Row','Pendlay Row','T-Bar Row',
@@ -1570,6 +1594,8 @@ var MINIMAL_SWAPS={
   // Hinge
   'Trap Bar Deadlift':['Single-Leg RDL',0],'Sumo Deadlift':['Single-Leg RDL',0],'Conventional Deadlift':['Single-Leg RDL',0],
   'Dumbbell RDL':['Single-Leg RDL',0],'Romanian Deadlift':['Single-Leg Glute Bridge',0],'Barbell Hip Thrust':['Single-Leg Glute Bridge',0],
+  'Seated Leg Curl':['Sliding Leg Curl',0],'Lying Leg Curl':['Sliding Leg Curl',0],'Nordic Curl':['Sliding Leg Curl',0],
+  'Hip Adduction':['Copenhagen Adduction',0],'Hip Abduction':['Side-Lying Leg Raise',0],
   'Kettlebell Swing':['Broad Jump',0],'Single-Arm KB Swing':['Broad Jump',0],
   // Squat / lunge
   'Zercher Squat':['Cossack Squat',0],'Front Squat':['Cossack Squat',0],'Back Squat':['Cossack Squat',0],'Goblet Squat':['Cossack Squat',0],
