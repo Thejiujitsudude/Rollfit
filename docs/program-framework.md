@@ -30,7 +30,7 @@ Train for **strength and muscle at the same time**, because grapplers need both:
 - Instead of one fixed number (e.g. 75%), the main lift gets a **range** (e.g. 72–78%).
 - **Warm-ups feel heavy? Use the low end. Warm-ups feel fast? Use the high end.**
 - Hitting the low end on a rough day is **success, not failure**. This matters extra for grapplers, who show up to lift after hard rounds.
-- **Already in app:** a fixed % plus the readiness check and "Jiu-jitsu today" switch. **Upgrade later:** show a range (e.g. "285–305 lb") instead of one number.
+- **Already in app:** a fixed % that moves up or down from your last top set. No readiness check-in (owner decision): people adjust their own weights.
 
 ## 5. Session structure (already in app)
 
@@ -92,7 +92,7 @@ This maps directly onto the parked **goal picker**:
 | Easy top set → heavier next time | ✅ In app |
 | Mid-block deload, test week | ✅ In app |
 | Each pattern ~2×/week | ✅ In app |
-| Readiness + "Jiu-jitsu today" adjustments | ✅ In app |
+| Readiness + "Jiu-jitsu today" adjustments | Removed (owner decision): people self-adjust |
 | Intensity **ranges** instead of one fixed % | Later |
 | **Alternating strength / muscle weeks** | Later (with the goal picker) |
 | Weekly set targets per muscle (8–14 for grapplers) | Later |
