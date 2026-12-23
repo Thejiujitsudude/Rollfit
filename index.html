@@ -132,6 +132,7 @@ h1{font-weight:900;letter-spacing:-.02em;}
 .x{color:var(--mu2);font-size:var(--sm);}
 .set-row.is-done .si-in{color:var(--mu);}
 .plates{font-size:var(--xs);color:var(--gold);padding:0 0 8px 82px;}
+.plates:empty{display:none;}
 .feel-row{display:flex;align-items:center;gap:6px;padding:0 0 4px;}
 .feel{flex:1;height:36px;border-radius:8px;background:var(--sf2);border:1px solid var(--ln2);color:var(--mu);font-weight:700;font-size:var(--xs);}
 .feel.sel{background:var(--reds);border-color:var(--redb);color:var(--txt);}
@@ -450,7 +451,6 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
 </nav>
 </div>
 
-<!-- FATIGUE SLIDER OVERLAY -->
 <!-- BLOCK COMPLETE OVERLAY -->
 <div class="ov" id="ov-block-done">
   <div class="sh">
@@ -721,6 +721,20 @@ var BARBELL_EXERCISES=[
 var BAR_WEIGHT=45;
 var PLATE_SIZES=[45,35,25,10,5,2.5];
 
+// Typed text goes into HTML in a few places
+function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+// 1st, 2nd, 3rd, 4th…
+function nth(n){ return n+(n===1?'st':n===2?'nd':n===3?'rd':'th'); }
+// Moves you can do with no added weight (a blank weight is normal here)
+var BW_MOVES=/^(Pull-Ups|Chin-Ups|Towel Pull-Ups|Assisted Pull-Ups|Rope Climb|Dips|Nordic Curl|Hanging Leg Raise|Hanging Knee Raise|Ab Wheel Rollout|Step-Up)$/;
+function isBWMove(n){ return BW_MOVES.test(n)||Object.keys(MINIMAL_SWAPS).some(function(k){return MINIMAL_SWAPS[k][0]===n;})||['Bulgarian Split Squat','Broad Jump','Box Jump','Depth Jump'].indexOf(n)!==-1; }
+// Nearest weight you can load: barbells move in 5s (a 2.5 on each side), everything else in 2.5s
+function loadable(n,w){ return isBarbellEx(n)?Math.round(w/5)*5:round25(w); }
+// Warm-up weight for a rep-based lift: about half. A barbell can't go under the empty bar.
+function wuWeight(n,w){
+  if(!w||BW_MOVES.test(n))return ''; // pull-ups, dips: warm up with bodyweight
+  return isBarbellEx(n)?Math.min(w,Math.max(BAR_WEIGHT,loadable(n,w/2))):round25(w/2);
+}
 function isBarbellEx(name){
   return BARBELL_EXERCISES.indexOf(name)!==-1;
 }
@@ -910,6 +924,8 @@ var MATCH_RULES=[
   {kw:['reverse lunge','walking lunge','lunge'],ex:'Weighted Lunge'},
   {kw:['step up','step-up'],ex:'Step-Up'},
   {kw:['leg press','hack squat','squat'],ex:'Goblet Squat'},
+  {kw:['broad jump','long jump'],ex:'Broad Jump'},
+  {kw:['depth jump'],ex:'Depth Jump'},
   {kw:['box jump','jump'],ex:'Box Jump'},
   {kw:['pistol'],ex:'Bulgarian Split Squat'},
   // Vertical pull
@@ -917,8 +933,8 @@ var MATCH_RULES=[
   {kw:['chin up','chin-up','chinup'],ex:'Chin-Ups'},
   {kw:['pull up','pull-up','pullup'],ex:'Pull-Ups'},
   {kw:['rope climb'],ex:'Rope Climb'},
+  {kw:['straight arm','straight-arm'],ex:'Straight Arm Pulldown'},
   {kw:['lat pulldown','pulldown','pull down'],ex:'Lat Pulldown'},
-  {kw:['straight arm'],ex:'Straight Arm Pulldown'},
   // Horizontal pull
   {kw:['pendlay'],ex:'Pendlay Row'},
   {kw:['t-bar','t bar'],ex:'T-Bar Row'},
@@ -937,7 +953,7 @@ var MATCH_RULES=[
   {kw:['landmine'],ex:'Landmine Press'},
   {kw:['floor press'],ex:'Floor Press'},
   {kw:['dumbbell bench','db bench','incline db'],ex:'Dumbbell Bench Press'},
-  {kw:['bench press','barbell bench','bench','incline'],ex:'Dumbbell Bench Press'},
+  {kw:['bench press','barbell bench','bench','incline','chest press'],ex:'Dumbbell Bench Press'},
   {kw:['dip'],ex:'Dips'},
   {kw:['push up','push-up','pushup'],ex:'Push-Ups'},
   {kw:['shoulder','press'],ex:'Overhead Press'},
@@ -963,8 +979,6 @@ var MATCH_RULES=[
   // Power / warmup
   {kw:['medicine ball slam','med ball slam','ball slam','slam'],ex:'Medicine Ball Slam'},
   {kw:['rotational throw','med ball throw','rotational slam'],ex:'Medicine Ball Rotational Slam'},
-  {kw:['broad jump'],ex:'Broad Jump'},
-  {kw:['depth jump'],ex:'Depth Jump'},
 ];
 
 // Match a raw exercise name to a grappler-appropriate library exercise.
@@ -980,7 +994,9 @@ function matchExercise(raw){
   for(var i=0;i<MATCH_RULES.length;i++){
     var rule=MATCH_RULES[i];
     for(var j=0;j<rule.kw.length;j++){
-      if(s.indexOf(rule.kw[j])!==-1){
+      // Whole words only for short ones, so "cable" isn't "ab" and "throw" isn't "row"
+      var kw=rule.kw[j];
+      if(kw.length<=3?new RegExp('\\b'+kw+'s?\\b').test(s):s.indexOf(kw)!==-1){
         return {matched:rule.ex,exact:false,original:raw.trim()};
       }
     }
@@ -1047,6 +1063,8 @@ function showSwap(ctx){
 
 function doSwap(ei,newName){
   var old=swapCtx.name;
+  var here=ei===null?getProgDays()[S.dayIdx%7].ex:AWO?AWO.ex:[];
+  if(newName!==old&&here.some(function(e){return e.n===newName;})){alert(newName+' is already in this workout. Pick a different one.');return;}
   if(swapCtx.keep)saveExSwap(old,newName);
   closeOv('ov-swap');
   if(ei===null){renderToday();renderProgram();return;}
@@ -1528,7 +1546,7 @@ function renderBelt(){
   // Also caps at the final belt's max stripes (10th Dan black belt)
   var guard=0;
   while(guard++<100){
-    var base=BELTS.slice(0,bi).reduce(function(a,b){return a+b.stripes*b.xpp;},0)+(S.stripes*belt.xpp);
+    var base=BELTS.slice(0,bi).reduce(function(a,b){return a+(b.stripes+1)*b.xpp;},0)+(S.stripes*belt.xpp);
     var intoCheck=Math.max(0,S.xp-base);
     if(intoCheck<belt.xpp)break; // not enough to promote
     if(S.stripes<belt.stripes){
@@ -1544,9 +1562,9 @@ function renderBelt(){
   }
 
   document.getElementById('h-belt-name').textContent=belt.name+' Belt';
-  var sl=belt.type==='blk'?(S.stripes===0?'Black Belt':S.stripes+'th Dan'):(S.stripes===0?'0 stripes':S.stripes+' stripe'+(S.stripes>1?'s':''));
+  var sl=belt.type==='blk'?(S.stripes===0?'Black Belt':nth(S.stripes)+' Dan'):(S.stripes===0?'0 stripes':S.stripes+' stripe'+(S.stripes>1?'s':''));
   document.getElementById('h-belt-stripe').textContent=sl;
-  var baseXP=BELTS.slice(0,bi).reduce(function(a,b){return a+b.stripes*b.xpp;},0)+(S.stripes*belt.xpp);
+  var baseXP=BELTS.slice(0,bi).reduce(function(a,b){return a+(b.stripes+1)*b.xpp;},0)+(S.stripes*belt.xpp);
   var into=Math.max(0,S.xp-baseXP);
   // At max belt+stripes, show full bar
   var atMax=(bi===BELTS.length-1&&S.stripes>=belt.stripes);
@@ -1788,7 +1806,7 @@ function renderHome(){
   } else {
     bn.className='banner';
     document.getElementById('h-bn-h').textContent='Today is a lift day';
-    document.getElementById('h-bn-s').textContent=day.name+' · '+day.ex.length+' exercises';
+    document.getElementById('h-bn-s').textContent=day.name+' · '+liftCount(day)+' exercises';
     btn.style.display='';
   }
   // Goal track badge
@@ -1798,7 +1816,7 @@ function renderHome(){
   renderAcctCard();
   renderBelt();
   // Stats
-  var totalSets=S.workouts.reduce(function(a,wo){return a+wo.ex.reduce(function(b,e){return b+e.sets.filter(function(s){return s.done;}).length;},0);},0);
+  var totalSets=S.workouts.reduce(function(a,wo){return a+wo.ex.reduce(function(b,e){return b+doneSets(e);},0);},0);
   document.getElementById('h-txp').textContent=(S.xp||0).toLocaleString();
   document.getElementById('h-sess').textContent=S.workouts.length;
   document.getElementById('h-sets').textContent=totalSets;
@@ -1812,7 +1830,7 @@ function renderHome(){
   // Recent
   var recent=S.workouts.slice(-5).reverse();
   document.getElementById('h-recent').innerHTML=recent.length?recent.map(function(wo){
-    var sets=wo.ex.reduce(function(a,e){return a+e.sets.filter(function(s){return s.done;}).length;},0);
+    var sets=wo.ex.reduce(function(a,e){return a+doneSets(e);},0);
     return '<div class="prf"><span style="font-weight:700;">'+wo.dayName+'</span><span style="color:var(--mu);">'+fmtD(wo.date)+' · '+sets+' sets · '+(wo.dMin||0)+'min</span></div>';
   }).join(''):'<div style="color:var(--mu);font-size:var(--sm);">No sessions yet. Get after it.</div>';
 }
@@ -1869,6 +1887,7 @@ function markRestDay(){
   if(blockDone())openBlockDone();
 }
 
+function liftCount(day){ return day.ex.filter(function(e){return !e.isWarmup;}).length; }
 function renderToday(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
@@ -1878,7 +1897,7 @@ function renderToday(){
   document.getElementById('td-tag').textContent=done?blockLbl()+' · WEEK '+TEST_WK+' DONE':
     ((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' · '+weekType(w)+' · DAY '+((S.dayIdx%days.length)+1);
   document.getElementById('td-title').textContent=day.name;
-  document.getElementById('td-sub').textContent=day.rest?'Rest / Roll light':day.ex.length+' exercises';
+  document.getElementById('td-sub').textContent=day.rest?'Rest / Roll light':liftCount(day)+' exercises';
   var startBtn=document.getElementById('td-start-btn');
   startBtn.style.display=day.rest?'none':'';
   renderInjCard(day);
@@ -1919,8 +1938,8 @@ function renderToday(){
 
   // Last time
   var perf=document.getElementById('td-perf');
-  perf.innerHTML=day.ex.map(function(e){
-    var best=bestFor(e.n);
+  perf.innerHTML=day.ex.filter(function(e){return !e.isWarmup;}).map(function(e){
+    var best=lastFor(e.n);
     return '<div class="pl"><span>'+e.n+'</span><span style="color:var(--mu2);">'+(best||'No data yet')+'</span></div>';
   }).join('');
 }
@@ -1975,7 +1994,7 @@ function renderTodayPreview(){
     var orm=effectiveORM(e.n);
     var wStr='';
     if(e.pct&&orm){
-      wStr=round25(orm*topSetPct(e)/100)+' lb';
+      wStr=loadable(e.n,orm*topSetPct(e)/100)+' lb';
     }
     return '<details class="acc"><summary><span style="font-weight:600;">'+String.fromCharCode(65+i)+'. '+e.n+'</span>'+
       '<span class="acc-v">'+(wStr||e.s+'×'+fmtReps(e.n,e.r))+'</span></summary>'+
@@ -1985,19 +2004,21 @@ function renderTodayPreview(){
   prev.innerHTML=html;
 }
 
-function bestFor(name){
-  var best=null;
-  (S.workouts||[]).forEach(function(wo){
-    wo.ex.forEach(function(e){
-      if(e.n===name){
-        e.sets.filter(function(s){return s.done&&s.w;}).forEach(function(s){
-          var wStr=parseFloat(s.w);
-          if(!best||wStr>parseFloat(best.split('×')[1]||0))best=s.r+'×'+wStr+' lb';
-        });
-      }
+// Heaviest working set (or most reps / longest hold) from the most recent workout with this exercise
+function lastFor(name){
+  for(var i=(S.workouts||[]).length-1;i>=0;i--){
+    var best=null;
+    S.workouts[i].ex.forEach(function(e){
+      if(e.n!==name)return;
+      e.sets.forEach(function(s){
+        if(!s.done||s.type==='wu'||s.type==='dynwu')return;
+        var w=parseFloat(s.w)||0,r=parseFloat(s.r)||0;
+        if(r&&(!best||w>best.w||w===best.w&&r>best.r))best={w:w,r:r};
+      });
     });
-  });
-  return best;
+    if(best)return isHold(name)?best.r+' sec':best.w?best.r+'×'+best.w+' lb':best.r+(best.r===1?' rep':' reps');
+  }
+  return null;
 }
 
 // ── PROGRAM ────────────────────────────────────────────────────
@@ -2019,7 +2040,7 @@ function renderProgram(){
     var exRows=(wuN?'<div class="pl"><span>Warm-up</span><span style="color:var(--mu2);">'+wuN+' moves</span></div>':'')+
       real.map(function(e){
         var w2=effectiveORM(e.n);
-        var wStr=e.pct&&w2?e.s+'×'+e.r+' @ '+round25(w2*topSetPct(e)/100)+' lb':e.s+'×'+fmtReps(e.n,e.r);
+        var wStr=e.pct&&w2?e.s+'×'+e.r+' @ '+loadable(e.n,w2*topSetPct(e)/100)+' lb':e.s+'×'+fmtReps(e.n,e.r);
         return '<div class="pl"><span>'+e.n+'</span><span style="color:var(--mu2);">'+wStr+'</span></div>';
       }).join('');
     var badge=isTd?'<span class="bdg bdg-r">TODAY</span>':day.rest?'<span class="bdg bdg-o">REST</span>':'<span style="font-size:var(--xs);color:var(--mu2);">'+real.length+' exercises</span>';
@@ -2033,9 +2054,9 @@ function renderProgress(){
   var totalSets=0,totalReps=0,totalVol=0;
   (S.workouts||[]).forEach(function(wo){
     wo.ex.forEach(function(e){
-      e.sets.filter(function(s){return s.done;}).forEach(function(s){
+      e.sets.filter(function(s){return s.done&&s.type!=='dynwu';}).forEach(function(s){
         totalSets++;
-        totalReps+=(parseFloat(s.r)||0);
+        if(!isHold(e.n))totalReps+=(parseFloat(s.r)||0);
         totalVol+=(parseFloat(s.w)||0)*(parseFloat(s.r)||0);
       });
     });
@@ -2046,11 +2067,11 @@ function renderProgress(){
   document.getElementById('pr-vol').textContent=(totalVol/2000).toFixed(1);
   var prs=Object.entries(S.prs||{});
   document.getElementById('pr-list').innerHTML=prs.length?prs.map(function(p){
-    return '<div class="prf"><span>'+p[0]+'</span><span style="font-weight:700;color:var(--gold);">'+p[1]+' lb</span></div>';
+    return '<div class="prf"><span>'+esc(p[0])+'</span><span style="font-weight:700;color:var(--gold);">'+p[1]+' lb</span></div>';
   }).join(''):'<div style="color:var(--mu);font-size:var(--sm);">Log workouts to set PRs.</div>';
   var hist=S.workouts.slice(-20).reverse();
   document.getElementById('pr-history').innerHTML=hist.length?hist.map(function(wo){
-    var sets=wo.ex.reduce(function(a,e){return a+e.sets.filter(function(s){return s.done;}).length;},0);
+    var sets=wo.ex.reduce(function(a,e){return a+doneSets(e);},0);
     var vol=wo.ex.reduce(function(a,e){return a+e.sets.reduce(function(b,s){return b+(parseFloat(s.w)||0)*(parseFloat(s.r)||0);},0);},0);
     return '<div class="prf"><div><div style="font-weight:700;">'+wo.dayName+'</div><div style="font-size:var(--xs);color:var(--mu);">'+fmtD(wo.date)+' · '+sets+' sets · '+(wo.dMin||0)+'min · '+Math.round(vol).toLocaleString()+' lb</div></div><span class="bdg bdg-r">✓</span></div>';
   }).join(''):'<div style="color:var(--mu);font-size:var(--sm);">No sessions yet.</div>';
@@ -2073,7 +2094,7 @@ function dpFor(n,r){
   var o=st[k===n?n+'|L':n];
   if(!o)return null;
   if(typeof r!=='number'||!o.w||isFixedReps(n)||isHold(n))return {reps:r,w:o.w||0};
-  return {reps:r,w:round25(o.w*(1+(o.reps||r)/30)/(1+r/30))};
+  return {reps:r,w:loadable(n,o.w*(1+(o.reps||r)/30)/(1+r/30))};
 }
 
 function buildSets(e){
@@ -2105,21 +2126,24 @@ function buildSets(e){
   var pyramidPcts=[0,40,55,70,80];
 
   if(e.pct){
-    var wuCount=Math.min(e.wu||4,pyramidPcts.length);
+    var wuCount=Math.min(e.wu||4,pyramidPcts.length),bar=isBarbellEx(e.n);
+    // Light weeks: scale the build-up so the last warm-up stays under the top set
+    var scale=Math.min(1,topSetPct(e)*0.88/pyramidPcts[wuCount-1]);
     for(var i=0;i<wuCount;i++){
-      var p=pyramidPcts[i];
-      var w=p===0?45:orm?round25(orm*(p/100)):0;
+      var p=i===0?25:pyramidPcts[i]*scale; // first warm-up: empty bar, or light dumbbells
+      var w=i===0&&bar?BAR_WEIGHT:orm?loadable(e.n,orm*(p/100)):0;
+      if(bar&&w)w=Math.max(BAR_WEIGHT,w);
       var r=i===0?10:i===1?5:i===2?3:2;
       sets.push({w:w||'',r:r,done:false,type:'wu',lbl:'W'+(i+1),rest:60});
     }
     sets.push({
-      w:orm?round25(orm*topSetPct(e)/100):'',
+      w:orm?loadable(e.n,orm*topSetPct(e)/100):'',
       r:e.r,done:false,type:'top',lbl:'TOP',rir:'',tr:e.r, // tr = target reps
       noOrm:!S.orms[e.n]&&!orm,rest:180
     });
     if(e.backoff){
       for(var j=0;j<e.backoff.s;j++){
-        sets.push({w:orm?round25(orm*(e.backoff.pct/100)):'',r:e.backoff.r,done:false,type:'bo',lbl:'B'+(j+1),rest:120});
+        sets.push({w:orm?loadable(e.n,orm*(e.backoff.pct/100)):'',r:e.backoff.r,done:false,type:'bo',lbl:'B'+(j+1),rest:120});
       }
     }
   } else {
@@ -2128,7 +2152,7 @@ function buildSets(e){
     var targetReps=(dp&&num&&!dl&&w0!==TEST_WK)?Math.max(e.r,Math.min(dp.reps,curTrack().minimal&&!dp.w?25:repTop(e.n,e.r))):e.r;
     var targetW='';
     if(dp&&dp.w){
-      targetW=dl?round25(dp.w*(w0===6?0.9:0.85)):dp.w; // semi-deload ~10% lighter, full deload ~15%
+      targetW=dl?loadable(e.n,dp.w*(w0===6?0.9:0.85)):dp.w; // semi-deload ~10% lighter, full deload ~15%
     } else if(!dp){
       // Find best logged weight for this exercise
       var lastW=0;
@@ -2144,7 +2168,7 @@ function buildSets(e){
       });
       if(lastW>0)targetW=lastW;
     }
-    if(e.wu){sets.push({w:targetW,r:targetReps,done:false,type:'wu',lbl:'W1'});}
+    if(e.wu){sets.push({w:wuWeight(e.n,targetW),r:targetReps,done:false,type:'wu',lbl:'W1'});}
     for(var k=0;k<e.s;k++){
       sets.push({w:targetW,r:targetReps,done:false,type:'work',lbl:''+(k+1)});
     }
@@ -2221,7 +2245,7 @@ function processBuildInput(){
     if(m&&!seen[m.matched]){
       seen[m.matched]=true;
       buildMatched.push(m.matched);
-      var labelNote=m.exact?'':'→ mapped from "'+(m.original||line)+'"';
+      var labelNote=m.exact?'':'→ mapped from "'+esc(m.original||line)+'"';
       rowsHTML+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);">'+
         '<div style="flex:1;">'+
           '<div style="font-weight:700;font-size:var(--sm);">'+m.matched+'</div>'+
@@ -2231,7 +2255,7 @@ function processBuildInput(){
       '</div>';
     } else if(!m){
       rowsHTML+='<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);opacity:.5;">'+
-        '<div style="flex:1;"><div style="font-weight:700;font-size:var(--sm);">'+line+'</div>'+
+        '<div style="flex:1;"><div style="font-weight:700;font-size:var(--sm);">'+esc(line)+'</div>'+
         '<div style="font-size:var(--xs);color:var(--mu2);margin-top:1px;">no grappler equivalent — skipped</div></div>'+
         '<span style="color:var(--mu2);font-size:var(--xs);">✕</span>'+
       '</div>';
@@ -2259,6 +2283,12 @@ function patternOf(exName){
   return c.toUpperCase();
 }
 
+// Working weight for a lift added by hand: last progress first, else from the 1RM with ~2 reps left
+function startWeight(n,r){
+  var dp=!isHold(n)&&dpFor(n,r);
+  if(dp&&dp.w)return dp.w;
+  return S.orms[n]?loadable(n,S.orms[n]/(1+(r+2)/30)):'';
+}
 function startBuiltWorkout(){
   if(AWO){closeOv('ov-build');resumeWO();return;}
   if(!buildMatched.length)return;
@@ -2271,7 +2301,7 @@ function startBuiltWorkout(){
     var e=EX_LIB.find(function(x){return x.n===name;});
     var sets=[];
     for(var i=0;i<sch.s;i++){
-      sets.push({w:S.orms[name]||'',r:sch.r,done:false,type:'work',lbl:''+(i+1)});
+      sets.push({w:startWeight(name,sch.r),r:sch.r,done:false,type:'work',lbl:''+(i+1)});
     }
     return {n:name,sets:sets,rest:sch.rest,note:e?e.note:'',isPrimary:false,isWarmup:false};
   }),dMin:0};
@@ -2366,7 +2396,7 @@ function renderWO(){
 
     var head='<div class="ex-h">'+
       '<div class="ex-ltr">'+String.fromCharCode(65+n)+'</div>'+
-      '<div style="flex:1;min-width:0;"><div class="ex-n">'+ex.n+'</div>'+
+      '<div style="flex:1;min-width:0;"><div class="ex-n">'+esc(ex.n)+'</div>'+
         '<div class="ex-m">'+(ex.isPrimary?'<span class="tag">Main lift</span>':'')+(restSec?'Rest '+fmtRest(restSec):'')+'</div></div>'+
       '<button class="lnk" onclick="openSwap('+ei+')">Swap</button>'+
       '<button class="lnk" onclick="rmEx('+ei+')">Remove</button>'+
@@ -2398,13 +2428,13 @@ function renderWO(){
           '<span class="x">sec'+(ex.n==='Side Plank'?' each side':'')+'</span>'+
         '</div>':
         '<div class="set-v">'+
-          '<input class="si-in" type="number" inputmode="decimal" min="0" step="2.5" value="'+(s.w||'')+'" placeholder="lb" onchange="updS('+ei+','+si+',\'w\',this.value);renderWO();">'+
+          '<input class="si-in" type="number" inputmode="decimal" min="0" step="2.5" value="'+(s.w||'')+'" placeholder="lb" onchange="updS('+ei+','+si+',\'w\',this.value)">'+
           '<span class="x">lb &times;</span>'+
-          '<input class="si-in r" type="number" inputmode="numeric" min="0" value="'+(s.r||'')+'" placeholder="reps" onchange="updS('+ei+','+si+',\'r\',this.value)">'+
+          '<input class="si-in r" type="number" inputmode="numeric" min="0" value="'+(+s.r||'')+'" placeholder="'+(s.r==='max'?'max':'reps')+'" onchange="updS('+ei+','+si+',\'r\',this.value)">'+
         '</div>')+
         '<div class="sc'+(s.done?' done':'')+'" onclick="togS('+ei+','+si+')">'+(s.done?'✓':'')+'</div>'+
       '</div>';
-      if(isBarbellEx(ex.n)&&s.w)row+='<div class="plates">'+plateBreakdownStr(s.w)+'</div>';
+      if(isBarbellEx(ex.n))row+='<div class="plates" id="pl-'+ei+'-'+si+'">'+(s.w?plateBreakdownStr(s.w):'')+'</div>';
       if(isTop){
         if(s.noOrm&&!s.w)row+='<div class="sub">No 1RM set. Enter the weight you use for this set, or add your 1RM on Home to load it automatically.</div>';
         var cur=(s.rir===''||s.rir==null)?null:+s.rir;
@@ -2457,7 +2487,24 @@ function setFeel(ei,si,rir){
   renderWO();
 }
 
-function updS(ei,si,f,v){AWO.ex[ei].sets[si][f]=parseFloat(v)||0;saveAWO();}
+// Update in place: a full redraw here would swallow the tap that comes right after typing
+function updS(ei,si,f,v){
+  AWO.ex[ei].sets[si][f]=Math.max(0,parseFloat(v)||0);
+  var pl=f==='w'&&document.getElementById('pl-'+ei+'-'+si);
+  if(pl)pl.innerHTML=plateBreakdownStr(AWO.ex[ei].sets[si].w);
+  saveAWO();
+}
+// PRs always match completed sets, so an unchecked typo or a cancelled workout doesn't stick
+function syncPRs(names,live){
+  if(!S.prs)S.prs={};
+  names.forEach(function(n){
+    var best=0;
+    (S.workouts||[]).concat(live?[live]:[]).forEach(function(wo){wo.ex.forEach(function(e){
+      if(e.n===n)e.sets.forEach(function(s){if(s.done&&s.type!=='wu'&&s.type!=='dynwu')best=Math.max(best,parseFloat(s.w)||0);});
+    });});
+    if(best)S.prs[n]=best;else delete S.prs[n];
+  });
+}
 function togS(ei,si){
   var s=AWO.ex[ei].sets[si];
   s.done=!s.done;
@@ -2466,7 +2513,7 @@ function togS(ei,si){
     if(w>0&&(!S.prs[n]||w>S.prs[n])){S.prs[n]=w;flashPR('New PR: '+n+' — '+w+' lb');}
     // Per-set rest (warmup/top/backoff on primary lifts) takes priority over exercise-level rest
     startRest(s.rest!=null?s.rest:(AWO.ex[ei].rest||90));
-  }
+  } else if(!s.done&&s.type!=='dynwu')syncPRs([AWO.ex[ei].n],AWO);
   renderWO();
 }
 function addSet(ei){var ex=AWO.ex[ei];var last=ex.sets[ex.sets.length-1];ex.sets.push({w:last?last.w:'',r:last?last.r:8,done:false,type:'work',lbl:''+(ex.sets.filter(function(s){return s.type==='work'||s.type==='top'||s.type==='bo';}).length+1)});renderWO();}
@@ -2559,6 +2606,11 @@ function applyProgressiveOverload(savedWorkout){
       }
       hits++;
       if(hits<2){S.dpState[k]={reps:Math.max(top,Math.min(r,25)),w:w3,hitTopCount:hits};return;}
+      if(!w3&&!isFixedReps(ex.n)&&!curTrack().minimal&&!isBWMove(ex.n)){ // weight left blank: we can't add 5 lb to an unknown number
+        S.dpState[k]={reps:Math.max(top,Math.min(r,25)),w:0,hitTopCount:1};
+        feedback.push(ex.n+': log the weight you use so the app can move it up');
+        return;
+      }
       if(!w3&&(isFixedReps(ex.n)||curTrack().minimal)){ // no weight to add: more reps, or hold steady
         S.dpState[k]={reps:isFixedReps(ex.n)?lo:Math.min(25,r+1),w:0,hitTopCount:isFixedReps(ex.n)?0:1};
         return;
@@ -2585,9 +2637,10 @@ function showOverloadFeedback(feedback){
 }
 
 function cancelWO(){if(!confirm('Cancel workout? Progress will be lost.'))return;endWO(false);}
+// Completed sets, not counting the mobility checklist
+function doneSets(e){ return e.sets.filter(function(s){return s.done&&s.type!=='dynwu';}).length; }
 function finishWO(){
-  var done=AWO.ex.reduce(function(a,e){return a+e.sets.filter(function(s){return s.done;}).length;},0);
-  if(!done){alert('Complete at least one set first!');return;}
+  if(!AWO.ex.reduce(function(a,e){return a+doneSets(e);},0)){alert('Complete at least one set first!');return;}
   endWO(true);
 }
 function endWO(doSave){
@@ -2612,8 +2665,10 @@ function endWO(doSave){
       S.lastOverloadFeedback=[];
     }
   }
+  var touched=AWO.ex.map(function(e){return e.n;});
   AWO=null;
   saveAWO();
+  syncPRs(touched);save();
   document.getElementById('wo-resume').style.display='none';
   document.getElementById('main-nav').style.display='';
   goScr(woOrigin);
@@ -2634,14 +2689,17 @@ function openAddExLib(){
 function addLibEx(n){
   if(!AWO)return;
   var r0=isHold(n)?HOLD_SECS[n]:8;
-  AWO.ex.push({n:n,sets:[{w:S.orms[n]||'',r:r0,done:false,type:'work',lbl:'1'},{w:S.orms[n]||'',r:r0,done:false,type:'work',lbl:'2'},{w:S.orms[n]||'',r:r0,done:false,type:'work',lbl:'3'}],rest:isHold(n)?60:90,note:'',isPrimary:false});
+  var carry=isFixedReps(n),lib=libNote(n),w0=0;
+  if(carry)r0=/Isometrics$/.test(n)?4:1;
+  w0=startWeight(n,r0);
+  AWO.ex.push({n:n,sets:[1,2,3].map(function(i){return {w:w0,r:r0,done:false,type:'work',lbl:''+i};}),rest:carry?45:isHold(n)?60:90,note:lib,isPrimary:false});
   closeOv('ov-addex');renderWO();
 }
 function addCxEx(){
   var n=document.getElementById('cx-nm').value.trim();
   if(!n){alert('Enter a name');return;}
-  var sets=parseInt(document.getElementById('cx-s').value)||3;
-  var reps=parseInt(document.getElementById('cx-r').value)||8;
+  var sets=Math.min(20,Math.max(1,parseInt(document.getElementById('cx-s').value)||3));
+  var reps=Math.max(1,parseInt(document.getElementById('cx-r').value)||8);
   if(!AWO)return;
   AWO.ex.push({n:n,sets:Array.from({length:sets},function(_,i){return{w:'',r:reps,done:false,type:'work',lbl:''+(i+1)};}),rest:90,note:'',isPrimary:false});
   closeOv('ov-addex');renderWO();
@@ -2654,11 +2712,11 @@ function startRest(secs){
   var arc=document.getElementById('rest-arc');
   var cnt=document.getElementById('rest-cnt');
   arc.style.strokeDasharray=circ;
-  var rem=secs;
+  var end=Date.now()+secs*1000;
   document.getElementById('rest-ov').classList.add('open');
   document.getElementById('rest-ov').onclick=stopRest;
   clearInterval(restInt);
-  function tick(){cnt.textContent=rem;arc.style.strokeDashoffset=circ*(1-rem/secs);if(rem<=0){stopRest();return;}rem--;}
+  function tick(){var rem=Math.max(0,Math.ceil((end-Date.now())/1000));cnt.textContent=rem;arc.style.strokeDashoffset=circ*(1-rem/secs);if(rem<=0)stopRest();} // clock-based: stays right if the phone locks
   tick();restInt=setInterval(tick,1000);
 }
 function stopRest(){clearInterval(restInt);document.getElementById('rest-ov').classList.remove('open');}
@@ -2675,6 +2733,7 @@ function saveORMs(){
   document.querySelectorAll('[data-orm]').forEach(function(inp){
     var v=parseFloat(inp.value);
     if(!isNaN(v)&&v>0)S.orms[inp.dataset.orm]=v;
+    else if(!inp.value.trim())delete S.orms[inp.dataset.orm];
   });
   save();renderHome();closeOv('ov-orm');
 }
@@ -2691,11 +2750,11 @@ function openRoadmap(){
     for(var si=0;si<n;si++){
       var isCurPos=isCur&&si===S.stripes;
       var done2=isDone||(isCur&&si<S.stripes);
-      var label=belt.type==='blk'?(si===0?'Black Belt':si+'th Dan'):(si===0?'No stripes':si+' stripe'+(si>1?'s':''));
+      var label=belt.type==='blk'?(si===0?'Black Belt':nth(si)+' Dan'):(si===0?'No stripes':si+' stripe'+(si>1?'s':''));
       var cid='rm_'+bi+'_'+si;
       html+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'+
         '<canvas id="'+cid+'" width="560" height="34" style="display:block;flex:1;height:17px;border-radius:4px;min-width:0;'+(isCurPos?'outline:2px solid var(--gold);outline-offset:2px;':'')+'"></canvas>'+
-        '<div style="width:80px;text-align:right;font-size:var(--xs);font-weight:700;color:'+(isCurPos?'var(--gold)':done2?'#5fd592':'var(--mu2)');+'">'+
+        '<div style="width:80px;text-align:right;font-size:var(--xs);font-weight:700;color:'+(isCurPos?'var(--gold)':done2?'#5fd592':'var(--mu2)')+';">'+
         (isCurPos?'← YOU':done2?'✓':label)+'</div></div>';
     }
     html+='</div>';
@@ -2777,20 +2836,22 @@ function pushState(){
     }).catch(function(e){console.warn('sync push:',e.message);return false;});
 }
 // Pull the cloud copy; keep whichever is newer. Returns true if local S was replaced.
-function pullAndMerge(){
+function pullAndMerge(signIn){
   if(!sb||!sbUser)return Promise.resolve(false);
   return sb.from('user_state').select('state').eq('user_id',sbUser.id).maybeSingle()
     .then(function(r){
       if(r.error){console.warn('sync pull:',r.error.message);return false;}
       var remote=r.data&&r.data.state;
       if(!remote){ if(S.onboarded)return pushState().then(function(){return false;}); return false; }
-      if(!S.onboarded||(remote._ts||0)>(S._ts||0)){
+      var nR=(remote.workouts||[]).length,nL=(S.workouts||[]).length;
+      // Signing in on a phone that was set up fresh: the account's longer history wins, even if this phone is newer
+      if(!S.onboarded||(signIn&&nR>nL)||(!(signIn&&nL>nR)&&(remote._ts||0)>(S._ts||0))){
         S=Object.assign({},S,{prog:0},remote);
         migrateProg();
         saveLocal();lastSync=new Date();
         return true;
       }
-      if((S._ts||0)>(remote._ts||0))return pushState().then(function(){return false;});
+      if((signIn&&nL>nR)||(S._ts||0)>(remote._ts||0))return pushState().then(function(){return false;});
       lastSync=new Date();return false;
     }).catch(function(e){console.warn('sync pull:',e.message);return false;});
 }
@@ -2804,7 +2865,7 @@ function applyPulledState(){
 function onSignedIn(user){
   sbUser=user;
   acctMsg('Syncing your progress…');
-  return pullAndMerge().then(function(replaced){
+  return pullAndMerge(true).then(function(replaced){
     acctMsg(replaced?'Your saved progress is loaded.':'You\'re backed up.');
     renderAccount();
     if(replaced){closeOv('ov-account');applyPulledState();}
