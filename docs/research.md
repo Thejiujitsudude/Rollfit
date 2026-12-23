@@ -6,7 +6,7 @@ Rule (owner, Dec 2026): never rest a claim on one study. Look in more than one p
 - **Mixed**: good sources disagree.
 - **Thin**: one study, or only related evidence.
 
-Checked Dec 2026. Mostly abstracts, not full papers. Almost none of it tested grapplers. Reviews on one topic can share some of the same studies.
+Checked Dec 2026 in PubMed and by web search; the thin claims were also searched in OpenAlex, and Zercher in Europe PMC. Mostly abstracts, not full papers. Almost none of it tested grapplers. Reviews on one topic can share some of the same studies.
 
 | Claim | Rating | For | Against / limits |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Checked Dec 2026. Mostly abstracts, not full papers. Almost none of it tested gr
 | More weekly sets = more muscle, with diminishing returns | Solid | [Schoenfeld 2017](https://doi.org/10.1080/02640414.2016.1210197), [Pelland 2026](https://doi.org/10.1007/s40279-025-02344-w), [Baz-Valle 2022](https://doi.org/10.2478/hukin-2022-0017) suggests 12-20 sets | Most of our muscles get about 7-15 |
 | Copenhagen builds groin strength | Solid | [Ishoi 2016](https://doi.org/10.1111/sms.12585), [2024 trial](https://doi.org/10.1080/00913847.2024.2321958), [2025 trial](https://doi.org/10.1080/15438627.2025.2577893) | Soccer players |
 | Stronger adductors = fewer groin problems | Solid (link) | [Whittaker 2015](https://doi.org/10.1136/bjsports-2014-094287), [2025 meta-analysis](https://doi.org/10.1136/bjsports-2024-108836) | A link, not proof of cause |
-| Adductor training prevents groin problems | Thin | [Haroy 2019](https://doi.org/10.1136/bjsports-2017-098937): 41% lower risk | [Small 2023 trial](https://doi.org/10.3390/healthcare11172367) was not significant |
+| Adductor training prevents groin problems | Mixed | [Haroy 2019](https://doi.org/10.1136/bjsports-2017-098937): 41% lower risk | [2009 trial, 977 players](https://doi.org/10.1111/j.1600-0838.2009.00998.x) (broader program): 31% lower, not significant. [Small 2023 trial](https://doi.org/10.3390/healthcare11172367): not significant |
 | Side-lying leg raise is a top outer-hip move | Solid | [Distefano 2009](https://doi.org/10.2519/jospt.2009.2796), [Review 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4595911/) | The review may include the first study |
 | Side lunge works the inner thigh | Thin | [Delmore 2014](https://doi.org/10.1123/jsr.2012-0046): 3rd of 6, behind side-lying adduction and ball squeezes | No study found on Cossack squats |
 | Split squats build leg strength like back squats | Solid | [Speirs 2016](https://doi.org/10.1519/JSC.0000000000001096), [Meta-analysis 2025](https://doi.org/10.1007/s40279-024-02169-z) | Each is best at its own type of strength |
@@ -28,5 +28,5 @@ Checked Dec 2026. Mostly abstracts, not full papers. Almost none of it tested gr
 | Zercher works quads less than front squat | Thin | [Squat variations study](https://doi.org/10.1007/978-3-030-35249-3_114), 14 men at 60% of max | Springer book chapter; only a search summary was read; review status not confirmed |
 | Seated leg curl beats lying | Thin | [Maeo 2021](https://doi.org/10.1249/MSS.0000000000002523): 14% vs 9% | No repeat study found |
 | Nordic curls cut hamstring injuries | Mixed | [Al Attar 2017](https://doi.org/10.1007/s40279-016-0638-2), [van Dyk 2019](https://doi.org/10.1136/bjsports-2018-100045): about half | [2021 re-analysis](https://doi.org/10.1016/j.jclinepi.2021.09.007): randomized trials alone are inconclusive |
-| Deload weeks help | Thin | [Coach consensus 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/) (opinion) | [Coleman 2024](https://doi.org/10.7717/peerj.16777): a full week OFF cost some strength. Ours cut the work, not stop it |
-| Low back pain is common in BJJ | Thin | [Reis 2015](https://doi.org/10.1016/j.ptsp.2015.02.005): 80.6% of 72 | [Survey of 1,287](https://doi.org/10.1016/j.ptsp.2019.06.012): knee was the most injured site |
+| Deload weeks help | Thin | [Coach consensus 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/) (opinion) | [Coleman 2024](https://doi.org/10.7717/peerj.16777): a full week OFF cost some strength. [2026 trial, untrained men](https://doi.org/10.1038/s41598-026-40612-5): cutting volume and frequency (closer to ours) caused no loss, but no bonus either |
+| Low back pain is common in BJJ | Solid (rate varies) | [Reis 2015](https://doi.org/10.1016/j.ptsp.2015.02.005): 80.6% of 72, [2025 study](https://doi.org/10.1590/fm.2025.38120): 49% of 103 | [Survey of 1,287](https://doi.org/10.1016/j.ptsp.2019.06.012): knee was the most injured site |
