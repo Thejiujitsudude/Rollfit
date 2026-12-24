@@ -227,7 +227,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   <div class="obs" id="obs2">
     <button class="lnk" onclick="obGo(1)" style="align-self:flex-start;padding:0 0 var(--g4);font-size:var(--sm);">&lsaquo; Back</button>
     <div style="font-size:1.2rem;font-weight:900;margin-bottom:var(--g3);">How many days/week can you lift?</div>
-    <div style="color:var(--mu);font-size:var(--sm);margin-bottom:var(--g4);">This runs alongside your mat time, not instead of it.</div>
+    <div style="color:var(--mu);font-size:var(--sm);margin-bottom:var(--g4);">This runs alongside your mat time, not instead of it. On the mats most days? 2 or 3 is plenty.</div>
     <div class="chip-row" id="ob-days" style="margin-bottom:var(--g5);">
       <div class="chip" data-v="2" onclick="obSelDay(this)">2 days</div>
       <div class="chip sel" data-v="3" onclick="obSelDay(this)">3 days</div>
@@ -239,16 +239,12 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
 
   <div class="obs" id="obs4">
     <button class="lnk" onclick="obGo(2)" style="align-self:flex-start;padding:0 0 var(--g4);font-size:var(--sm);">&lsaquo; Back</button>
-    <div style="font-size:1.2rem;font-weight:900;margin-bottom:var(--g3);">What's your focus right now?</div>
-    <div style="color:var(--mu);font-size:var(--sm);margin-bottom:var(--g4);">This sets how hard the program pushes. Change it anytime.</div>
+    <div style="font-size:1.2rem;font-weight:900;margin-bottom:var(--g3);">Pick your program</div>
+    <div style="color:var(--mu);font-size:var(--sm);margin-bottom:var(--g4);">Most people want the first one. Change it anytime.</div>
     <div id="ob-track" style="margin-bottom:var(--g5);">
-      <div class="trk" data-t="offseason" onclick="obSelTrack(this)">
-        <div class="trk-n">Off-Season Strength</div>
-        <div class="trk-d">Full volume. Build maximum strength when mat time is lighter.</div>
-      </div>
-      <div class="trk sel" data-t="inseason" onclick="obSelTrack(this)">
-        <div class="trk-n">In-Season</div>
-        <div class="trk-d">Same weights, fewer sets. Hold your strength while you roll a lot.</div>
+      <div class="trk sel" data-t="base" onclick="obSelTrack(this)">
+        <div class="trk-n">Strength &amp; Muscle</div>
+        <div class="trk-d">The main program. Get stronger and build muscle alongside your mat time.</div>
       </div>
       <div class="trk" data-t="comp" onclick="obSelTrack(this)">
         <div class="trk-n">Comp Prep</div>
@@ -291,8 +287,8 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
     <div style="color:var(--red);font-size:var(--sm);font-weight:700;margin-bottom:2px;" id="h-week-lbl">ROLL FIT</div>
     <h1 style="font-size:1.5rem;" id="h-greet">Welcome back</h1>
     <div onclick="openOv('ov-track')" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 11px;background:var(--sf2);border:1px solid var(--ln2);border-radius:999px;cursor:pointer;">
-      <span style="font-size:var(--xs);color:var(--mu);">Focus:</span>
-      <span style="font-size:var(--xs);font-weight:700;" id="h-track-lbl">In-Season</span>
+      <span style="font-size:var(--xs);color:var(--mu);">Program:</span>
+      <span style="font-size:var(--xs);font-weight:700;" id="h-track-lbl">Strength &amp; Muscle</span>
       <span style="font-size:var(--xs);color:var(--red);">change</span>
     </div>
   </div>
@@ -559,7 +555,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
 <div class="ov" id="ov-track">
   <div class="sh">
     <div class="hnd"></div>
-    <div style="font-size:1.1rem;font-weight:900;margin-bottom:4px;">Training Focus</div>
+    <div style="font-size:1.1rem;font-weight:900;margin-bottom:4px;">Your Program</div>
     <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g4);">Changes how many sets you do and how heavy they are. Your progress stays.</div>
     <div id="track-list"></div>
     <button class="btn btn-g" onclick="closeOv('ov-track')" style="margin-top:var(--g4);">Close</button>
@@ -1189,6 +1185,9 @@ function weekBlurb(w){
 }
 // Saves from the old 9-week block: same week number, but the finish line moved from day 63 to day 70
 function migrateProg(){
+  // Off-Season and In-Season became one main program (Dec 2026)
+  if(S.track==='offseason'||S.track==='inseason')S.track='base';
+  if(S.compFrom==='offseason'||S.compFrom==='inseason')S.compFrom='base';
   if(S.prog===2)return;
   if(S.deload)S.dayIdx=(S.dayIdx||0)+7;
   else if((S.dayIdx||0)>=63)S.dayIdx=TEST_WK*7;
@@ -1201,7 +1200,7 @@ function migrateProg(){
 //   Weeks 1-7 (63 to 15 days out): heavier weights, about 10-13% fewer sets, week 6 is easy on purpose
 //   Week 8 (14 to 8 days out): heaviest weights, fewer sets
 //   Week 9 (7 to 3 days out): main-lift days only, few sets, nothing near a max. No lifting in the last 2 days
-//   After: easy recovery week, then a new block on the earlier focus
+//   After: easy recovery week, then a new block on the earlier program
 // Evidence: docs/research.md, "Peaking for a competition".
 var COMP_WKS=9,COMP_DAYS=63,LAST_LIFT=3;
 function isComp(){ return curTrack()===TRACKS.comp; }
@@ -1225,7 +1224,7 @@ function compSync(){
   var d=daysTo(S.compDate),before=JSON.stringify([S.dayIdx,S.compOn,S.track]);
   if(d<0){
     if(compLive()){S.deload=true;S.dayIdx=TEST_WK*7;S.daySwap=null;S.compDone=S.compDate;}
-    S.track=S.compFrom||'inseason';S.compDate=S.compOn=S.compFrom=null;
+    S.track=S.compFrom||'base';S.compDate=S.compOn=S.compFrom=null;
   } else if(d<=COMP_DAYS&&!compLive()){
     // Countdown starts. Keep any max tested in week 10 that wasn't confirmed yet
     if(!S.deload&&S.dayIdx>=COMP_WKS*7)mainLifts().forEach(function(n){var t=testedORM(n);if(t){S.orms[n]=t;delete S.pctBump[n];}});
@@ -1266,7 +1265,7 @@ function compPhase(){
 }
 function goodCompDate(v){
   var d=v?daysTo(v):NaN;
-  if(isNaN(d)){alert('Pick your competition date, or choose another focus.');return false;}
+  if(isNaN(d)){alert('Pick your competition date, or choose another program.');return false;}
   if(d<1){alert('Pick a date after today.');return false;}
   if(d>730){alert('Pick a date within the next 2 years.');return false;}
   return true;
@@ -1606,7 +1605,7 @@ function renderInjCard(day){
 
 // ── STATE ──────────────────────────────────────────────────────
 var S={
-  onboarded:false, name:'Athlete', daysPerWeek:3, track:'inseason',
+  onboarded:false, name:'Athlete', daysPerWeek:3, track:'base',
   belt:'white', stripes:0, xp:0, lastSessXP:0,
   dayIdx:0, orms:{}, prs:{}, workouts:[], startDate:null, lastLogin:null,
   bjjDays:[], daySwap:null, exSwaps:{},
@@ -1736,18 +1735,16 @@ function renderBelt(){
 //   pctAdj    — adds/subtracts from primary lift %1RM
 //   minimal   — restricts to dumbbell/band/bodyweight equivalents
 var TRACKS={
-  offseason:{name:'Off-Season Strength',volMult:1.0, pctAdj:0,  minimal:false,
-    blurb:'Full volume.'},
-  inseason: {name:'In-Season',          volMult:0.5, pctAdj:0,  minimal:false, backoffs:1,
-    blurb:'Same weights, fewer sets. Hold your strength while you roll a lot.'},
+  base:     {name:'Strength & Muscle',  volMult:1.0, pctAdj:0,  minimal:false,
+    blurb:'The main program. Get stronger and build muscle alongside your mat time.'},
   comp:     {name:'Comp Prep',          volMult:0.75,pctAdj:+3, minimal:false,
     taper:{8:{volMult:0.5,backoffs:1},9:{volMult:0.5,backoffs:1,pctAdj:0}},
     blurb:'Pick your competition date. We build you up, then ease off so you show up strong and fresh.'},
   compbuild:{name:'Comp Prep',          volMult:1.0, pctAdj:0,  minimal:false,blurb:''}, // date set, countdown not started yet
   minimal:  {name:'Bodyweight',         volMult:0.9, pctAdj:0,  minimal:true,
-    blurb:'No weights needed. Train at home with just your bodyweight.'},
+    blurb:'No weights needed. Builds muscle anywhere. Heavy weights are still better for max strength.'},
 };
-function curTrack(){ return S.track==='comp'&&S.compDate&&!compLive()?TRACKS.compbuild:TRACKS[S.track]||TRACKS.inseason; }
+function curTrack(){ return S.track==='comp'&&S.compDate&&!compLive()?TRACKS.compbuild:TRACKS[S.track]||TRACKS.base; }
 function trackDose(w){ var t=curTrack(); return (t.taper&&t.taper[w])||t; }
 function trackSets(s,w){ var m=trackDose(w).volMult; return m===1?s:Math.max(1,Math.round(s*m)); }
 function trackBackoffs(w){ return trackDose(w).backoffs||2; }
@@ -1803,7 +1800,7 @@ function minimalSwapSource(swappedName){
 
 // ── ONBOARDING ─────────────────────────────────────────────────
 var obDays=3;
-var obTrack='inseason';
+var obTrack='base';
 function obSelTrack(el){
   document.querySelectorAll('#ob-track .trk').forEach(function(t){t.classList.remove('sel');});
   el.classList.add('sel');
@@ -3046,10 +3043,10 @@ function openOv(id){
 }
 
 function renderTrackList(){
-  var keys=['offseason','inseason','comp','minimal'];
+  var keys=['base','comp','minimal'];
   document.getElementById('track-list').innerHTML=keys.map(function(k){
     var t=TRACKS[k];
-    var sel=(S.track||'inseason')===k;
+    var sel=(S.track||'base')===k;
     return '<div class="trk'+(sel?' sel':'')+'" onclick="setTrack(\''+k+'\')">'+
       '<div class="trk-n">'+t.name+(sel?' ✓':'')+'</div>'+
       '<div class="trk-d">'+t.blurb+'</div>'+
@@ -3063,7 +3060,7 @@ var compOpen=false; // Comp Prep tapped in the focus sheet, waiting for a date
 function setTrack(k){
   if(!TRACKS[k])return;
   if(k==='comp'){compOpen=true;renderTrackList();return;} // needs a date first: saveCompDate()
-  if(S.track==='comp'&&S.compDate&&!confirm('Switch focus? This stops your competition countdown.'))return;
+  if(S.track==='comp'&&S.compDate&&!confirm('Switch programs? This stops your competition countdown.'))return;
   S.compDate=S.compOn=S.compFrom=null;compOpen=false;
   S.track=k;
   save();

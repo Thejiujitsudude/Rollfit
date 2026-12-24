@@ -62,14 +62,13 @@ onboarded, name, daysPerWeek (2–5), track, belt, stripes, xp, dayIdx, prog (2 
 ## Goal tracks (`TRACKS`)
 | Track | volMult | Back-offs | pctAdj | minimal |
 |---|---|---|---|---|
-| offseason | 1.0 | 2 | 0 | no |
-| inseason | 0.5 | 1 | 0 | no |
+| base (shown as **Strength & Muscle**, the default) | 1.0 | 2 | 0 | no |
 | comp | 0.75 (weeks 8-9: 0.5) | 2 (weeks 8-9: 1) | +3 (week 9: 0) | no |
 | compbuild (internal: date set, more than 63 days out) | 1.0 | 2 | 0 | no |
 | minimal (shown as **Bodyweight**) | 0.9 | 2 (unused) | 0 | yes |
 
-- Each focus must stay clearly different and match its card (owner rule, Dec 2026). Evidence: `docs/research.md` "Focus tracks". Average hard sets vs Off-Season: In-Season about -36%. Comp: weeks 1-5 and 7 about -10 to -13%, week 9 is 44-64% below week 7.
-- In-Season keeps the **same weights** and cuts sets (load is what holds strength). Comp keeps weights heavy while sets drop. `trackDose(w)` / `trackSets()` / `trackBackoffs()` apply it; accessories can go down to 1 set, Face Pull stays full.
+- **Only three choices (owner decision, Dec 2026):** the main program, Comp Prep, and Bodyweight for people without a gym. Off-Season and In-Season were removed (they differed only in set count; days per week does that job). `migrateProg()` moves old saves to `base`. Do not add more without approval.
+- Each one must stay clearly different and match its card. Evidence: `docs/research.md`. Comp vs base: weeks 1-5 and 7 have about 10-13% fewer hard sets, week 9 is 44-64% below week 7. `trackDose(w)` / `trackSets()` / `trackBackoffs()` apply it; accessories can go down to 1 set, Face Pull stays full.
 - **Competition countdown (owner request, Dec 2026):** choosing Comp Prep requires a date (`S.compDate`; setup and Training Focus sheet). It runs on the **calendar**: `compSync()` (called by `goScr()`, never during a workout) starts the countdown at 63 days out (`S.compOn`) and jumps `dayIdx` forward when a new calendar week starts, so missed days never move the peak. `compPause()` = nothing to lift (ahead of schedule, last lift done, or fewer than 3 days out); `advanceDay()` waits then.
   - More than 63 days out: normal block, full volume. Weeks 1-7: +3% loads, fewer sets, week 6 easy. **Week 8: heaviest** (uses the `w9` tables, `isHeavyW(8)` is true for comp). **Week 9: `wC` tables**, main-lift days only, nothing near a max, no weight changes recorded (`isEasyW`). No lifting in the last 2 days. Day after: deload week, then a new block on `S.compFrom`.
   - `compEase()`: fewer than 4 workouts in the last 28 days (from week 3 on) caps main lifts at 80%.
@@ -116,7 +115,7 @@ Primary top 180s · backoff 120s · primary warmup 60s (last one before a week 1
 
 
 ## Verification habit
-After any change: extract the `<script>` block, run `node --check`, then a mocked-DOM run of: all 4 tracks × 2/3/4/5 days × weeks 1–10 plus the deload week (`S.deload=true`, dayIdx 70-76) through `getProgDays/renderToday/renderProgram/renderHome`, plus start → log → finish workout.
+After any change: extract the `<script>` block, run `node --check`, then a mocked-DOM run of: all 3 tracks × 2/3/4/5 days × weeks 1–10 plus the deload week (`S.deload=true`, dayIdx 70-76) through `getProgDays/renderToday/renderProgram/renderHome`, plus start → log → finish workout.
 
 ## Before public launch (checklist)
 - Supabase → Authentication → Sign In / Providers → turn **Confirm email back ON** (off during testing because the built-in mailer is heavily rate-limited and confirm links open in Safari, not the Home Screen app).

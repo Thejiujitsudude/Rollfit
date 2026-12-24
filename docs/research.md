@@ -40,6 +40,8 @@ Checked Dec 2026 in PubMed and by web search; the thin claims were also searched
 
 ## Focus tracks (Dec 2026)
 
+**Update:** Off-Season is now the main program (Strength & Muscle) and In-Season was removed. The In-Season rows still back the setup hint that 2 or 3 days is enough when you're on the mats most days.
+
 Looked in: PubMed, web search, OpenAlex. **Abstracts only.** The rating is for the principle. Our exact set counts are our own choice, and the app's program itself has never been tested in a trial.
 
 | Claim | Rating | For | Against / limits |
