@@ -60,12 +60,16 @@ onboarded, name, daysPerWeek (2–5), track, belt, stripes, xp, dayIdx, prog (2 
 
 
 ## Goal tracks (`TRACKS`)
-| Track | volMult | pctAdj | minimal |
-|---|---|---|---|
-| offseason | 1.0 | 0 | no |
-| inseason | 0.7 | -3 | no |
-| comp | 0.6 | +3 | no |
-| minimal (shown as **Bodyweight**) | 0.9 | 0 | yes |
+| Track | volMult | Back-offs | pctAdj | minimal |
+|---|---|---|---|---|
+| offseason | 1.0 | 2 | 0 | no |
+| inseason | 0.5 | 1 | 0 | no |
+| comp | 0.75 (weeks 8-9: 0.5) | 2 (weeks 8-9: 1) | +3 | no |
+| minimal (shown as **Bodyweight**) | 0.9 | 2 (unused) | 0 | yes |
+
+- Each focus must stay clearly different and match its card (owner rule, Dec 2026). Evidence: `docs/research.md` "Focus tracks". Average hard sets vs Off-Season: In-Season about -36%, Comp about -16% with a two-week taper (week 9 about 45% below week 7).
+- In-Season keeps the **same weights** and cuts sets (load is what holds strength). Comp keeps weights heavy while sets drop. `trackDose(w)` / `trackSets()` / `trackBackoffs()` apply it; accessories can go down to 1 set, Face Pull stays full.
+- Comp Prep has no competition date: the card says to start 9 weeks before, and the week 9 text says to stop lifting about 3 days out. A date picker is still not approved.
 
 ## Workout logger
 - `buildSets(e)` — primary: pyramid warmups (60s rest) → TOP set with RIR input (180s) → backoffs (120s). Accessories use `dpState` double progression. Small one-joint lifts: arms 10 reps heavy / 15 light, leg curl 10 / 12, hips 10 / 15, with the last set taken to 1-2 reps left (`isSmallLift()`). Deload week overrides dpState (lower reps, ~85% weight).
