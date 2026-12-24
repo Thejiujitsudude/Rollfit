@@ -108,6 +108,7 @@ h1{font-weight:900;letter-spacing:-.02em;}
 .pl:last-child{border-bottom:none;}
 
 /* Simplified workout + screen helpers */
+.dt{text-align:left;padding:11px var(--g4);font-size:16px;min-height:46px;color-scheme:dark;-webkit-appearance:none;appearance:none;}
 .purpose{color:var(--mu);font-size:var(--sm);margin-top:4px;line-height:1.45;}
 .ex-h{display:flex;align-items:center;gap:var(--g3);margin-bottom:var(--g2);}
 .ex-ltr{width:28px;height:28px;border-radius:8px;background:var(--reds);color:#e88a7d;font-weight:900;font-size:var(--xs);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
@@ -251,14 +252,18 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
       </div>
       <div class="trk" data-t="comp" onclick="obSelTrack(this)">
         <div class="trk-n">Comp Prep</div>
-        <div class="trk-d">Heaviest weights. Sets drop in weeks 8 and 9 so you're fresh. Start it 9 weeks before you compete.</div>
+        <div class="trk-d">Pick your competition date. We build you up, then ease off so you show up strong and fresh.</div>
+      </div>
+      <div class="card" id="ob-comp" style="display:none;margin-bottom:var(--g2);">
+        <label for="ob-date" style="display:block;font-size:var(--sm);font-weight:700;margin-bottom:var(--g2);">When do you compete?</label>
+        <input class="si dt" id="ob-date" type="date">
       </div>
       <div class="trk" data-t="minimal" onclick="obSelTrack(this)">
         <div class="trk-n">Bodyweight</div>
         <div class="trk-d">No weights needed. Builds muscle anywhere. Heavy weights are still better for max strength.</div>
       </div>
     </div>
-    <div style="margin-top:auto;"><button class="btn btn-p" onclick="obTrack==='minimal'?obDone():obGo(5)">Continue →</button></div>
+    <div style="margin-top:auto;"><button class="btn btn-p" onclick="obFocusNext()">Continue →</button></div>
   </div>
 
   <div class="obs" id="obs5">
@@ -357,6 +362,8 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
     <div style="color:var(--mu);font-size:var(--sm);margin-top:2px;" id="td-sub"></div>
     <div class="purpose" id="td-purpose">Tap Start when you're ready. Your weights are already loaded.</div>
   </div>
+
+  <div class="card" id="td-comp" style="display:none;"></div>
 
   <!-- Optional: usual BJJ days. Nothing picked = no heavy-day warning -->
   <details class="card" id="td-bjjdays">
@@ -553,7 +560,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   <div class="sh">
     <div class="hnd"></div>
     <div style="font-size:1.1rem;font-weight:900;margin-bottom:4px;">Training Focus</div>
-    <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g4);">Changes volume and intensity. Your program structure and progress stay the same.</div>
+    <div style="font-size:var(--sm);color:var(--mu);margin-bottom:var(--g4);">Changes how many sets you do and how heavy they are. Your progress stays.</div>
     <div id="track-list"></div>
     <button class="btn btn-g" onclick="closeOv('ov-track')" style="margin-top:var(--g4);">Close</button>
   </div>
@@ -1164,18 +1171,19 @@ function planOf(e){return {n:e.n,wu:e.wu,s:e.s,r:e.r,pct:e.pct,rest:e.rest,backo
 // Session order: warm-up → main lift → accessories → arms → carry/grip → neck → Face Pull ALWAYS last.
 // Main lifts use %1RM. Everything else uses reps-left guidance.
 var TEST_WK=10,LAST_WK=11;
-function wk(){ return Math.min(S.deload?LAST_WK:TEST_WK,Math.floor((S.dayIdx||0)/7)+1); }
+function wk(){ return Math.min(compLive()?COMP_WKS:S.deload?LAST_WK:TEST_WK,Math.floor((S.dayIdx||0)/7)+1); }
 function isDeloadW(w){ return w===6||w===LAST_WK; }
-function isHeavyW(w){ return w<TEST_WK&&w%2===1; }
+function isHeavyW(w){ return w<TEST_WK&&(w%2===1||(w===8&&isComp())); } // Comp Prep: week 8 is the heaviest week, not a light one
 function isLightW(w){ return !isHeavyW(w)&&w!==TEST_WK; } // includes both deloads
 // Week 10 finished but the new 1RMs aren't accepted yet: nothing is scheduled until they are
 function blockDone(){ return (S.dayIdx||0)>=TEST_WK*7&&!S.deload; }
 function blockLbl(){ return (S.block||1)>1?'BLOCK '+S.block:'BLOCK'; }
-function weekType(w){ return w===TEST_WK?'MAX TEST':w===LAST_WK?'DELOAD':w===6?'SEMI-DELOAD':isHeavyW(w)?'HEAVY':'LIGHT'; }
+function weekType(w){ return isComp()&&w===8?(compEase()?'MODERATE':'HEAVIEST'):isTaperW(w)?(compLive()?'COMP WEEK':'TAPER'):w===TEST_WK?'MAX TEST':w===LAST_WK?'DELOAD':w===6?'SEMI-DELOAD':isHeavyW(w)?'HEAVY':'LIGHT'; }
 function weekBlurb(w){
   return w===TEST_WK?'Test week: find your new maxes.':
     w===LAST_WK?'Deload week: easy weights and half the sets, so you start the next block fresh.':
-    trackDose(w)!==curTrack()?(w===9?'Comp taper: heavy weights, fewest sets. Make your last lift about 3 days before you compete.':'Comp taper starts: fewer sets this week, light-week weights.'):
+    isTaperW(w)?(compLive()?'Comp week':'Taper week')+': a few crisp sets to stay sharp. Nothing close to a max.':
+    isComp()&&w===8?(compEase()?'Moderate week: steady weights and fewer sets.':'Heaviest week: your biggest weights, with fewer sets.'):
     w===6?'Semi-deload: fewer sets and a little less weight. Clean reps.':
     isHeavyW(w)?'Heavy week: full-body days, more weight, fewer reps.':'Light week: '+(S.daysPerWeek>2?'upper and lower days, ':'')+'less weight, more reps.';
 }
@@ -1187,8 +1195,115 @@ function migrateProg(){
   S.daySwap=null;
   S.prog=2;
 }
+// ── COMPETITION COUNTDOWN ──────────────────────────────────────
+// Comp Prep with a date runs on the calendar, so missed days never push the peak back.
+//   More than 63 days out: the normal block at full volume
+//   Weeks 1-7 (63 to 15 days out): heavier weights, about 15% fewer sets, week 6 is easy on purpose
+//   Week 8 (14 to 8 days out): heaviest weights, fewer sets
+//   Week 9 (7 to 3 days out): main-lift days only, few sets, nothing near a max. No lifting in the last 2 days
+//   After: easy recovery week, then a new block on the earlier focus
+// Evidence: docs/research.md, "Peaking for a competition".
+var COMP_WKS=9,COMP_DAYS=63,LAST_LIFT=3;
+function isComp(){ return curTrack()===TRACKS.comp; }
+function isTaperW(w){ return w===9&&isComp(); }
+function isEasyW(w){ return isDeloadW(w)||isTaperW(w); } // weeks where nothing should be pushed or progressed
+function compLive(){ return S.track==='comp'&&!!S.compDate&&S.compOn===S.compDate; }
+function addDays(ds,n){ var d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);var p=function(x){return (x<10?'0':'')+x;};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function daysTo(ds){ return Math.round((new Date(ds+'T12:00:00')-new Date(td()+'T12:00:00'))/864e5); }
+function fmtDay(ds){ return new Date(ds+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
+function progWeek(){ return Math.floor((S.dayIdx||0)/7)+1; }
+function compWeek(){ return Math.max(1,Math.min(COMP_WKS,COMP_WKS-Math.floor((Math.max(1,daysTo(S.compDate))-1)/7))); }
+// Jump to this calendar week. With under 5 days of it left, start at the matching day instead of day 1
+function compAlign(){
+  var left=(Math.max(1,daysTo(S.compDate))-1)%7+1;
+  S.dayIdx=(compWeek()-1)*7+(left>=5?0:7-left);
+  S.daySwap=null;
+}
+// Keeps the program on the competition calendar. Runs whenever a screen opens, never during a workout
+function compSync(){
+  if(S.track!=='comp'||!S.compDate||AWO||hasSavedAWO())return;
+  var d=daysTo(S.compDate),before=JSON.stringify([S.dayIdx,S.compOn,S.track]);
+  if(d<0){
+    if(compLive()){S.deload=true;S.dayIdx=TEST_WK*7;S.daySwap=null;S.compDone=S.compDate;}
+    S.track=S.compFrom||'inseason';S.compDate=S.compOn=S.compFrom=null;
+  } else if(d<=COMP_DAYS&&!compLive()){
+    // Countdown starts. Keep any max tested in week 10 that wasn't confirmed yet
+    if(!S.deload&&S.dayIdx>=COMP_WKS*7)mainLifts().forEach(function(n){var t=testedORM(n);if(t){S.orms[n]=t;delete S.pctBump[n];}});
+    if(S.deload||S.dayIdx>=COMP_WKS*7)S.block=(S.block||1)+1;
+    S.deload=false;S.compDone=null;S.blockStart=S.workouts.length;
+    S.compOn=S.compDate;
+    compAlign();
+  } else if(compLive()&&compWeek()>progWeek())compAlign();
+  if(JSON.stringify([S.dayIdx,S.compOn,S.track])!==before)saveLocal(); // worked out from the date, so no new timestamp
+}
+function hasSavedAWO(){ try{return !!localStorage.getItem('rs5-awo');}catch(e){return false;} }
+// Nothing to lift right now? Says why. null = lift as normal
+function compPause(){
+  if(!compLive())return null;
+  var d=daysTo(S.compDate),pw=progWeek();
+  if(d===0)return {t:'Competition day',m:'Warm up well and go compete. Your recovery week starts tomorrow.'};
+  if(d<LAST_LIFT)return {t:'No more lifting',m:'Another lift now would only make you tired. Eat, sleep and keep the mat work light.'};
+  if(pw>COMP_WKS||(pw===COMP_WKS&&!getProgDays().slice(S.dayIdx%7).some(function(x){return !x.rest;})))
+    return {t:'Lifting is done',m:'You finished your last lift before '+fmtDay(S.compDate)+'. Rest up and keep the mat work light.'};
+  if(pw>compWeek())return {t:'Week '+(pw-1)+' is done',m:'You\'re ahead of schedule, so rest. Week '+pw+' starts '+fmtDay(addDays(S.compDate,-(COMP_WKS+1-pw)*7))+'.'};
+  return null;
+}
+// Hardly any lifting logged lately: keep main lifts at 80% or less until there are 4 workouts in 28 days
+function compEase(){
+  if(!compLive()||progWeek()<3)return false;
+  var from=addDays(td(),-28);
+  return S.workouts.filter(function(x){return x.date>=from;}).length<4;
+}
+function compPhase(){
+  var d=daysTo(S.compDate),w=wk();
+  if(!compLive())return 'Building for now with full sets. Your 9-week countdown starts '+fmtDay(addDays(S.compDate,-COMP_DAYS))+'.';
+  if(d<LAST_LIFT)return 'You\'re ready. Rest is what helps now.';
+  if(w===9)return 'Few sets, nothing near a max. Last lift by '+fmtDay(addDays(S.compDate,-LAST_LIFT))+'. Cut back your hard rounds too.';
+  if(compEase())return 'You haven\'t logged much lifting lately, so weights stay moderate. The goal is sharp, not sore.';
+  if(w===8)return 'Your heaviest weights with fewer sets, so you start to freshen up.';
+  if(w===6)return 'An easy week on purpose, so the hard work can pay off.';
+  return 'Push weeks: heavier weights, controlled sets. If you miss reps, your next weight drops on its own.';
+}
+function goodCompDate(v){
+  var d=v?daysTo(v):NaN;
+  if(isNaN(d)){alert('Pick your competition date, or choose another focus.');return false;}
+  if(d<1){alert('Pick a date after today.');return false;}
+  if(d>730){alert('Pick a date within the next 2 years.');return false;}
+  return true;
+}
+function saveCompDate(){
+  var v=document.getElementById('comp-date').value;
+  if(!goodCompDate(v))return;
+  var was=compLive();
+  if(S.track!=='comp')S.compFrom=S.track;
+  S.track='comp';S.compDate=v;
+  if(was&&daysTo(v)<=COMP_DAYS){S.compOn=v;if(!AWO&&compWeek()!==progWeek())compAlign();}
+  else S.compOn=null;
+  compSync();save();
+  compOpen=false;
+  closeOv('ov-track');
+  renderHome();renderToday();renderProgram();
+}
+function renderCompCard(){
+  var el=document.getElementById('td-comp'),h='';
+  if(S.track==='comp'){
+    if(!S.compDate)h='<div style="font-weight:800;font-size:var(--sm);">When do you compete?</div>'+
+      '<div style="font-size:var(--xs);color:var(--mu);margin:2px 0 var(--g3);">Add your date and we time your hardest weeks and your rest around it.</div>'+
+      '<button class="btn btn-s" onclick="openOv(\'ov-track\')">Set competition date</button>';
+    else {
+      var d=daysTo(S.compDate);
+      h='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--g3);"><div style="font-weight:900;font-size:var(--md);">'+(d===0?'Today':d+(d===1?' day out':' days out'))+'</div>'+
+        '<button class="lnk" onclick="openOv(\'ov-track\')" style="padding:0;">'+fmtDay(S.compDate)+' &middot; Change</button></div>'+
+        '<div style="font-size:var(--xs);color:var(--mu);margin-top:4px;line-height:1.5;">'+compPhase()+'</div>';
+    }
+  } else if(S.compDone&&S.deload)h='<div style="font-weight:800;font-size:var(--sm);">Competition done</div>'+
+    '<div style="font-size:var(--xs);color:var(--mu);margin-top:2px;line-height:1.5;">This is an easy recovery week. After it, a new block starts on '+curTrack().name+'.</div>';
+  el.innerHTML=h;el.style.display=h?'':'none';
+}
+
 // Move one program day forward; finishing the deload week starts the next block at week 1
 function advanceDay(){
+  if(compPause())return; // ahead of the competition calendar: wait for it
   S.dayIdx=(S.dayIdx||0)+1;
   if(S.deload&&S.dayIdx>=LAST_WK*7){
     S.block=(S.block||1)+1;S.dayIdx=0;S.deload=false;S.daySwap=null;
@@ -1196,10 +1311,10 @@ function advanceDay(){
   }
 }
 
-// Main-lift tables: 1 top set (r × pct) + back-off sets (bo)
-const TBD={w1:{wu:4,r:5,pct:75,bo:{s:2,r:6,pct:65}},w2:{wu:4,r:8,pct:70,bo:{s:2,r:8,pct:65}},w3:{wu:4,r:4,pct:82,bo:{s:2,r:5,pct:72}},w4:{wu:4,r:8,pct:73,bo:{s:2,r:8,pct:68}},w5:{wu:4,r:3,pct:87,bo:{s:2,r:4,pct:77}},w6:{wu:4,r:5,pct:72,bo:{s:1,r:5,pct:65}},w7:{wu:4,r:4,pct:84,bo:{s:2,r:5,pct:74}},w8:{wu:4,r:8,pct:75,bo:{s:2,r:8,pct:70}},w9:{wu:4,r:2,pct:90,bo:{s:2,r:3,pct:80}},w11:{wu:4,r:8,pct:65,bo:null}};
-const ZSQ={w1:{wu:3,r:5,pct:70,bo:{s:2,r:6,pct:60}},w2:{wu:3,r:8,pct:66,bo:{s:2,r:8,pct:61}},w3:{wu:3,r:4,pct:78,bo:{s:2,r:5,pct:68}},w4:{wu:3,r:8,pct:69,bo:{s:2,r:8,pct:64}},w5:{wu:3,r:3,pct:85,bo:{s:2,r:4,pct:75}},w6:{wu:3,r:5,pct:70,bo:{s:1,r:5,pct:63}},w7:{wu:3,r:4,pct:81,bo:{s:2,r:5,pct:71}},w8:{wu:3,r:8,pct:72,bo:{s:2,r:8,pct:67}},w9:{wu:3,r:2,pct:88,bo:{s:2,r:3,pct:78}},w11:{wu:3,r:8,pct:62,bo:null}};
-const DBB={w1:{wu:3,r:8,pct:70,bo:{s:2,r:8,pct:62}},w2:{wu:3,r:12,pct:62,bo:{s:2,r:12,pct:58}},w3:{wu:3,r:6,pct:76,bo:{s:2,r:7,pct:67}},w4:{wu:3,r:12,pct:65,bo:{s:2,r:12,pct:60}},w5:{wu:3,r:5,pct:80,bo:{s:2,r:6,pct:70}},w6:{wu:3,r:8,pct:66,bo:{s:1,r:8,pct:60}},w7:{wu:3,r:5,pct:81,bo:{s:2,r:6,pct:71}},w8:{wu:3,r:10,pct:69,bo:{s:2,r:10,pct:64}},w9:{wu:3,r:3,pct:86,bo:{s:2,r:4,pct:76}},w11:{wu:3,r:8,pct:62,bo:null}};
+// Main-lift tables: 1 top set (r × pct) + back-off sets (bo). wC = competition week. Comp Prep uses w9 in week 8
+const TBD={w1:{wu:4,r:5,pct:75,bo:{s:2,r:6,pct:65}},w2:{wu:4,r:8,pct:70,bo:{s:2,r:8,pct:65}},w3:{wu:4,r:4,pct:82,bo:{s:2,r:5,pct:72}},w4:{wu:4,r:8,pct:73,bo:{s:2,r:8,pct:68}},w5:{wu:4,r:3,pct:87,bo:{s:2,r:4,pct:77}},w6:{wu:4,r:5,pct:72,bo:{s:1,r:5,pct:65}},w7:{wu:4,r:4,pct:84,bo:{s:2,r:5,pct:74}},w8:{wu:4,r:8,pct:75,bo:{s:2,r:8,pct:70}},w9:{wu:4,r:2,pct:90,bo:{s:2,r:3,pct:80}},wC:{wu:4,r:2,pct:85,bo:{s:1,r:3,pct:75}},w11:{wu:4,r:8,pct:65,bo:null}};
+const ZSQ={w1:{wu:3,r:5,pct:70,bo:{s:2,r:6,pct:60}},w2:{wu:3,r:8,pct:66,bo:{s:2,r:8,pct:61}},w3:{wu:3,r:4,pct:78,bo:{s:2,r:5,pct:68}},w4:{wu:3,r:8,pct:69,bo:{s:2,r:8,pct:64}},w5:{wu:3,r:3,pct:85,bo:{s:2,r:4,pct:75}},w6:{wu:3,r:5,pct:70,bo:{s:1,r:5,pct:63}},w7:{wu:3,r:4,pct:81,bo:{s:2,r:5,pct:71}},w8:{wu:3,r:8,pct:72,bo:{s:2,r:8,pct:67}},w9:{wu:3,r:2,pct:88,bo:{s:2,r:3,pct:78}},wC:{wu:3,r:2,pct:83,bo:{s:1,r:3,pct:73}},w11:{wu:3,r:8,pct:62,bo:null}};
+const DBB={w1:{wu:3,r:8,pct:70,bo:{s:2,r:8,pct:62}},w2:{wu:3,r:12,pct:62,bo:{s:2,r:12,pct:58}},w3:{wu:3,r:6,pct:76,bo:{s:2,r:7,pct:67}},w4:{wu:3,r:12,pct:65,bo:{s:2,r:12,pct:60}},w5:{wu:3,r:5,pct:80,bo:{s:2,r:6,pct:70}},w6:{wu:3,r:8,pct:66,bo:{s:1,r:8,pct:60}},w7:{wu:3,r:5,pct:81,bo:{s:2,r:6,pct:71}},w8:{wu:3,r:10,pct:69,bo:{s:2,r:10,pct:64}},w9:{wu:3,r:3,pct:86,bo:{s:2,r:4,pct:76}},wC:{wu:3,r:3,pct:80,bo:{s:1,r:4,pct:70}},w11:{wu:3,r:8,pct:62,bo:null}};
 
 // Dynamic warmups are a checklist only — nothing to log.
 function wuHinge(){ // Before Trap Bar Deadlift — hips, hamstrings, glutes, core
@@ -1263,7 +1378,7 @@ function getProgDaysRaw(){
     var c=(EX_LIB.filter(function(e){return e.n===n;})[0]||{}).c;
     var small=c==='Core'||c==='Arms'||c==='Neck'||c==='Warmup'||/^(Straight Arm Pulldown|Hip Adduction|Hip Abduction)$/.test(n)||/Leg Curl$/.test(n);
     return {n:n,wu:/^(Overhead Press|Z Press|Barbell Row|Pull-Ups|Chin-Ups|Dips|Romanian Deadlift)$/.test(n)?1:0,
-      s:s,r:r,v:v?1:0,rir:isDeload?3:1,rest:c==='Carry & Grip'?45:small?60:90,
+      s:s,r:r,v:v?1:0,rir:isEasyW(w)?3:1,rest:c==='Carry & Grip'?45:small?60:90,
       note:libNote(n)+(n==='Band Neck Isometrics'?' 1 rep = one 10-sec hold.':'')};
   }
   function C(n){return X(n,2,1);}                                 // carry / grip finisher
@@ -1277,16 +1392,17 @@ function getProgDaysRaw(){
   };
   // Main lift: warm-ups, 1 top set, then back-off sets
   function P(src,name,slot){
-    var t=src['w'+w],trk=curTrack();
+    var trk=curTrack(),t=src[isTaperW(w)?'wC':isComp()&&w===8?'w9':'w'+w],dose=trackDose(w),ease=compEase();
     if(trk.minimal){ // Bodyweight: no 1RM loading — reps with a slow tempo, progressed by double progression
       var bn=applyTrackSwap(name);
       return {n:bn,slot:slot,wu:0,s:isDeload?2:w===9?3:4,r:isDeload||heavy?8:12,rir:isDeload?3:1,rest:90,
         note:libNote(bn)+' Lower for 3 seconds, pause at the bottom, drive up. When it gets easy, go slower.'};
     }
-    var pct=Math.max(50,Math.min(95,t.pct+(isDeload?0:trk.pctAdj)));
-    var bo=t.bo?Object.assign({},t.bo,{s:Math.min(t.bo.s,trackBackoffs(wk()))}):null;
+    var pct=Math.max(50,Math.min(95,t.pct+(isDeload?0:dose.pctAdj!=null?dose.pctAdj:trk.pctAdj)));
+    if(ease)pct=Math.min(80,pct);
+    var bo=t.bo?Object.assign({},t.bo,{s:Math.min(t.bo.s,trackBackoffs(wk())),pct:Math.min(t.bo.pct,pct-8)}):null;
     var sch='Warm-up sets, then 1 top set at '+topSetPct({n:name,pct:pct})+'% × '+t.r+(bo?', then '+bo.s+' lighter set'+(bo.s>1?'s':'')+' of '+bo.r:'')+
-      '. Stop with '+(w===LAST_WK?'3-4':isDeload?'about 3':heavy?'1-2':'2-3')+' reps left.';
+      (isTaperW(w)||ease?'. Fast, clean reps. It should not feel like a grind.':'. Stop with '+(w===LAST_WK?'3-4':isDeload?'about 3':heavy?'1-2':'2-3')+' reps left.');
     return {n:name,slot:slot,wu:t.wu,s:1,r:t.r,pct:pct,rest:180,backoff:bo,sch:sch,note:sch+' '+(WHY_LIFT[name]||'')};
   }
   function TB(){return P(TBD,'Trap Bar Deadlift','hinge');}
@@ -1373,6 +1489,7 @@ function getProgDays(){
   var trk=curTrack(),w=wk();
   var built=getProgDaysRaw().map(function(day){
     if(day.rest||!day.ex)return day;
+    if(isTaperW(w)&&!day.ex.some(function(e){return e.pct;}))return {name:'Rest',rest:true,lbl:'REST',ex:[]}; // competition week: main-lift days only
     var seen={},ex=[];
     day.ex.forEach(function(e){
       if(e.isWarmup||e.pct||e.r==='max'){seen[e.n]=1;ex.push(e);return;} // main lifts and tests are already set
@@ -1494,6 +1611,8 @@ var S={
   dayIdx:0, orms:{}, prs:{}, workouts:[], startDate:null, lastLogin:null,
   bjjDays:[], daySwap:null, exSwaps:{},
   block:1, deload:false, blockStart:0,
+  // Competition countdown: compDate 'YYYY-MM-DD', compOn = same date once the 9-week countdown is running, compFrom = focus to go back to
+  compDate:null, compOn:null, compFrom:null, compDone:null,
   // Progressive overload tracking
   // pctBump: {exerciseName: ±pct, -10 to +10} — added on top of the program's weekly %1RM (not on deload/test weeks)
   // dpState: {exerciseName: {reps, hitTopTwice, weight}} — double progression state for accessories
@@ -1622,12 +1741,13 @@ var TRACKS={
   inseason: {name:'In-Season',          volMult:0.5, pctAdj:0,  minimal:false, backoffs:1,
     blurb:'Same weights, fewer sets. Hold your strength while you roll a lot.'},
   comp:     {name:'Comp Prep',          volMult:0.75,pctAdj:+3, minimal:false,
-    taper:{8:{volMult:0.5,backoffs:1},9:{volMult:0.5,backoffs:1}},
-    blurb:'Heaviest weights. Sets drop in weeks 8 and 9 so you are fresh.'},
+    taper:{8:{volMult:0.5,backoffs:1},9:{volMult:0.5,backoffs:1,pctAdj:0}},
+    blurb:'Pick your competition date. We build you up, then ease off so you show up strong and fresh.'},
+  compbuild:{name:'Comp Prep',          volMult:1.0, pctAdj:0,  minimal:false,blurb:''}, // date set, countdown not started yet
   minimal:  {name:'Bodyweight',         volMult:0.9, pctAdj:0,  minimal:true,
     blurb:'No weights needed. Train at home with just your bodyweight.'},
 };
-function curTrack(){ return TRACKS[S.track]||TRACKS.inseason; }
+function curTrack(){ return S.track==='comp'&&S.compDate&&!compLive()?TRACKS.compbuild:TRACKS[S.track]||TRACKS.inseason; }
 function trackDose(w){ var t=curTrack(); return (t.taper&&t.taper[w])||t; }
 function trackSets(s,w){ var m=trackDose(w).volMult; return m===1?s:Math.max(1,Math.round(s*m)); }
 function trackBackoffs(w){ return trackDose(w).backoffs||2; }
@@ -1688,6 +1808,12 @@ function obSelTrack(el){
   document.querySelectorAll('#ob-track .trk').forEach(function(t){t.classList.remove('sel');});
   el.classList.add('sel');
   obTrack=el.dataset.t;
+  document.getElementById('ob-comp').style.display=obTrack==='comp'?'':'none';
+  if(obTrack==='comp'){document.getElementById('ob-date').min=addDays(td(),1);document.getElementById('ob-comp').scrollIntoView({block:'center'});}
+}
+function obFocusNext(){
+  if(obTrack==='comp'&&!goodCompDate(document.getElementById('ob-date').value))return;
+  if(obTrack==='minimal')obDone(); else obGo(5);
 }
 function obGo(n){
   if(n===2){
@@ -1710,6 +1836,7 @@ function obDone(){
   S.onboarded=true;
   S.daysPerWeek=obDays;
   S.track=obTrack;
+  S.compDate=obTrack==='comp'?document.getElementById('ob-date').value:null;S.compOn=null;
   S.belt='white';S.stripes=0;S.xp=0;S.dayIdx=0;
   S.startDate=td();
   // Save selected BJJ days
@@ -1781,7 +1908,7 @@ function swapHeavyDay(){
 }
 function undoDaySwap(){ if(AWO)return; S.daySwap=null; save(); renderToday(); }
 function renderHeavyWarn(){
-  if(blockDone()){document.getElementById('td-heavy').style.display='none';return;}
+  if(blockDone()||compPause()){document.getElementById('td-heavy').style.display='none';return;}
   var el=document.getElementById('td-heavy'),days=getProgDays(),cur=S.dayIdx%days.length,day=days[cur];
   var sw=activeDaySwap(),wd=WEEKDAYS[new Date().getDay()];
   el.style.display='none';
@@ -1804,6 +1931,7 @@ function renderHeavyWarn(){
 var curScr='home',woOrigin='today';
 function goScr(id){
   curScr=id;
+  compSync();
   var rb=document.getElementById('wo-resume');
   if(rb)rb.style.display=AWO?'flex':'none';
   document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on');});
@@ -1824,6 +1952,7 @@ function initApp(){
 }
 
 // ── HOME ───────────────────────────────────────────────────────
+function compLbl(pz,w){ return 'COMP PREP · '+(pz?fmtDay(S.compDate).toUpperCase():'WEEK '+w+' OF '+COMP_WKS+' · '+weekType(w)); }
 function renderHome(){
   var h=new Date().getHours();
   var g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
@@ -1832,6 +1961,7 @@ function renderHome(){
   var done=blockDone();
   var wc=w===TEST_WK?'#e2bf73':isDeloadW(w)?'#3498db':'var(--red)';
   var wl=done?blockLbl()+' COMPLETE':blockLbl()+' · WEEK '+w+' OF '+LAST_WK+' · '+weekType(w);
+  var pz=compPause();if(compLive())wl=compLbl(pz,w);
   var wlEl=document.getElementById('h-week-lbl');
   wlEl.textContent=wl;wlEl.style.color=wc;
   // Banner
@@ -1844,6 +1974,11 @@ function renderHome(){
     document.getElementById('h-bn-h').textContent='Block complete';
     document.getElementById('h-bn-s').textContent='Confirm your new 1RMs to start your deload week.';
     btn.style.display='';
+  } else if(pz){
+    bn.className='banner rest';
+    document.getElementById('h-bn-h').textContent=pz.t;
+    document.getElementById('h-bn-s').textContent=pz.m;
+    btn.style.display='none';
   } else if(day.rest){
     bn.className='banner rest';
     document.getElementById('h-bn-h').textContent='Rest day';
@@ -1857,7 +1992,7 @@ function renderHome(){
   }
   // Goal track badge
   var tEl=document.getElementById('h-track-lbl');
-  if(tEl)tEl.textContent=curTrack().name;
+  if(tEl)tEl.textContent=curTrack().name+(S.track==='comp'&&S.compDate?' · '+(daysTo(S.compDate)>0?daysTo(S.compDate)+'d out':'today'):'');
   document.getElementById('h-orm-wrap').style.display=curTrack().minimal?'none':'';
   renderAcctCard();
   renderBelt();
@@ -1940,12 +2075,16 @@ function renderToday(){
   var w=wk();
   var done=blockDone();
   if(done)day={name:'Block complete',rest:true,ex:[]};
+  var pz=compPause();
+  if(pz)day={name:pz.t,rest:true,ex:[]};
   document.getElementById('td-tag').textContent=done?blockLbl()+' · WEEK '+TEST_WK+' DONE':
     ((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' · '+weekType(w)+' · DAY '+((S.dayIdx%days.length)+1);
+  if(compLive())document.getElementById('td-tag').textContent=compLbl(pz,w)+(pz?'':' · DAY '+((S.dayIdx%days.length)+1));
   document.getElementById('td-title').textContent=day.name;
   document.getElementById('td-sub').textContent=day.rest?'Rest / Roll light':liftCount(day)+' exercises';
   var startBtn=document.getElementById('td-start-btn');
   startBtn.style.display=day.rest?'none':'';
+  renderCompCard();
   renderInjCard(day);
   renderBJJDays();
   renderHeavyWarn();
@@ -1956,6 +2095,14 @@ function renderToday(){
     document.getElementById('td-sub').textContent=TEST_WK+' weeks done';
     document.getElementById('td-purpose').textContent='Next up: an easy deload week, then Block '+((S.block||1)+1)+'.';
     document.getElementById('td-preview').innerHTML='<button class="btn btn-p" onclick="openBlockDone()">'+(curTrack().minimal?'Start deload week':'Confirm 1RMs + start deload')+'</button>';
+    document.getElementById('td-perf').innerHTML='';
+    return;
+  }
+
+  if(pz){
+    document.getElementById('td-sub').textContent='No lifting';
+    document.getElementById('td-purpose').textContent=pz.m;
+    document.getElementById('td-preview').innerHTML='<div style="text-align:center;padding:var(--g4) 0;font-size:var(--sm);color:var(--mu);">Nothing to lift. The app moves on by itself.</div>';
     document.getElementById('td-perf').innerHTML='';
     return;
   }
@@ -2006,7 +2153,7 @@ function topSetPct(e){
   var w=wk();
   if(isDeloadW(w)||w===TEST_WK)return e.pct;
   var bump=(S.pctBump&&S.pctBump[e.n])||0;
-  return Math.min(95,e.pct+bump);
+  return Math.min(compEase()?80:95,e.pct+bump);
 }
 
 // One expandable row per exercise; warm-up moves grouped into a single row
@@ -2027,7 +2174,7 @@ function exDetailLine(e){
 function renderTodayPreview(){
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
-  if(blockDone()||day.rest||!day.ex.length)return;
+  if(blockDone()||compPause()||day.rest||!day.ex.length)return;
   var prev=document.getElementById('td-preview');
   var wus=day.ex.filter(function(e){return e.isWarmup;});
   var real=day.ex.filter(function(e){return !e.isWarmup;});
@@ -2070,9 +2217,9 @@ function lastFor(name){
 // ── PROGRAM ────────────────────────────────────────────────────
 function renderProgram(){
   var days=getProgDays();
-  var done=blockDone(),cur=done?-1:S.dayIdx%days.length;
+  var pz=compPause(),done=blockDone(),cur=done||pz?-1:S.dayIdx%days.length;
   var w=wk();
-  document.getElementById('prog-week-lbl').textContent=(done?blockLbl()+' COMPLETE':((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' OF '+LAST_WK+' · '+weekType(w))+' · '+(S.daysPerWeek)+'-DAY PROGRAM';
+  document.getElementById('prog-week-lbl').textContent=(done?blockLbl()+' COMPLETE':compLive()?compLbl(null,w):((S.block||1)>1?blockLbl()+' · ':'')+'WEEK '+w+' OF '+LAST_WK+' · '+weekType(w))+' · '+(S.daysPerWeek)+'-DAY PROGRAM';
   document.getElementById('prog-purpose').textContent=(done?'Week '+TEST_WK+' is done.':weekBlurb(w))+' Tap a day to see its exercises.';
   var sws=Object.keys(S.exSwaps||{}),swEl=document.getElementById('prog-swaps');
   swEl.style.display=sws.length?'':'none';
@@ -2232,6 +2379,7 @@ function buildSets(e){
 function startWorkout(){
   if(AWO){closeOv('ov-build');resumeWO();return;}
   if(blockDone()){openBlockDone();return;}
+  if(compPause())return;
   var days=getProgDays();
   var day=days[S.dayIdx%days.length];
   if(day.rest)return;
@@ -2509,7 +2657,7 @@ function renderWO(){
     // Accessories: target reps left + one logged answer per exercise (saved as ex.rir, doesn't change weights)
     var rirRow='';
     if(tracksRIR(ex)){
-      var dl=isDeloadW(wk());
+      var dl=isEasyW(wk());
       rirRow='<div class="sub">Target: '+(dl?'3&ndash;4':'1&ndash;2')+' reps left. '+
         (!dl&&wk()!==TEST_WK&&isSmallLift(ex.n)?'On your last set, keep going past the number until you get there. ':'')+
         'How many did you have on your last set?'+(dl||wk()===TEST_WK||isBWMove(ex.n)||/^Plate Neck/.test(ex.n)?'':' Tap 4+ and we add weight next time.')+'</div>'+
@@ -2667,7 +2815,7 @@ function applyProgressiveOverload(savedWorkout){
       var loggedRIR=parseFloat(topSet.rir);
       // Deload and test weeks don't change the bump — easy sets are expected there
       var w=wk();
-      if(isDeloadW(w)||w===TEST_WK)return;
+      if(isEasyW(w)||w===TEST_WK||compEase())return;
       var curBump=S.pctBump[ex.n]||0,newBump=curBump;
       if(tooHeavy)newBump=Math.max(-10,curBump-2.5);
       else if(loggedRIR>=(TARGET_RIR+2)&&isHeavyW(w))newBump=Math.min(10,curBump+2);
@@ -2679,7 +2827,7 @@ function applyProgressiveOverload(savedWorkout){
         feedback.push(ex.n+': holding at '+(curBump>0?'+':'')+curBump+'% vs the program');
       }
     } else {
-      if(isDeloadW(wk())||wk()===TEST_WK)return; // light on purpose; the next week resumes from the earlier weights
+      if(isEasyW(wk())||wk()===TEST_WK)return; // light on purpose; the next week resumes from the earlier weights
       var workSets=ex.sets.filter(function(s){return (s.type==='work'||s.type==='bo')&&s.done;});
       if(!workSets.length)return;
       var last=workSets[workSets.length-1],r=parseFloat(last.r)||0,w3=parseFloat(last.w)||0,k=dpKey(ex.n);
@@ -2892,7 +3040,7 @@ function openOv(id){
   if(id==='ov-orm')openORMInputs();
   if(id==='ov-addex')openAddExLib();
   if(id==='ov-roadmap')openRoadmap();
-  if(id==='ov-track')renderTrackList();
+  if(id==='ov-track'){compOpen=false;renderTrackList();}
   if(id==='ov-account'){renderAccount();acctMsg('');}
   document.getElementById(id).classList.add('open');
 }
@@ -2905,12 +3053,18 @@ function renderTrackList(){
     return '<div class="trk'+(sel?' sel':'')+'" onclick="setTrack(\''+k+'\')">'+
       '<div class="trk-n">'+t.name+(sel?' ✓':'')+'</div>'+
       '<div class="trk-d">'+t.blurb+'</div>'+
-    '</div>';
+    '</div>'+(k==='comp'&&(compOpen||sel)?'<div class="card" style="margin-bottom:var(--g2);"><label for="comp-date" style="display:block;font-size:var(--sm);font-weight:700;margin-bottom:var(--g2);">When do you compete?</label>'+
+      '<input class="si dt" id="comp-date" type="date" min="'+addDays(td(),1)+'" value="'+(S.compDate||'')+'">'+
+      '<button class="btn btn-p" onclick="saveCompDate()" style="margin-top:var(--g3);">Save date</button></div>':'');
   }).join('');
 }
+var compOpen=false; // Comp Prep tapped in the focus sheet, waiting for a date
 
 function setTrack(k){
   if(!TRACKS[k])return;
+  if(k==='comp'){compOpen=true;renderTrackList();return;} // needs a date first: saveCompDate()
+  if(S.track==='comp'&&S.compDate&&!confirm('Switch focus? This stops your competition countdown.'))return;
+  S.compDate=S.compOn=S.compFrom=null;compOpen=false;
   S.track=k;
   save();
   renderTrackList();

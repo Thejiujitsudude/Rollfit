@@ -14,7 +14,7 @@ Grappler (BJJ) strength training web app. Single self-contained `index.html` (~2
 - **Audience: all grapplers** (BJJ, wrestling, judo, submission grappling). **No technique talk in exercise notes** (owner decision, Dec 2026): never say a lift is "for" triangles, guard, shots, chokes, etc. Say what it trains and how to do it.
 - **11-week block (owner decision, Dec 2026):** heavy/light alternating weeks, semi-deload week 6, max test week 10, full deload week 11, full-body days on heavy weeks and upper/lower on light weeks. Program exercises are **defaults**: users can swap any of them for good.
 - **Workout-depth plan:** see `docs/program-framework.md` (own-words principles; never copy a paid program's workouts or use a coach's name).
-- **Freeze exceptions (owner-approved):** two-way progression from the top set (`S.pctBump`) and a post-test deload week; injury rebuild (Mat Strong gap #5); Neck + Arms exercises in the library AND in the program days ( neck 2×/week; not in test week). Other gaps from the Mat Strong comparison (roll logging, comp-date taper, focus areas, conditioning, time budget, timers, saved gyms, belt theme, full offline) are NOT approved yet.
+- **Freeze exceptions (owner-approved):** competition date countdown for Comp Prep (Dec 2026); two-way progression from the top set (`S.pctBump`) and a post-test deload week; injury rebuild (Mat Strong gap #5); Neck + Arms exercises in the library AND in the program days ( neck 2×/week; not in test week). Other gaps from the Mat Strong comparison (roll logging, focus areas, conditioning, time budget, timers, saved gyms, belt theme, full offline) are NOT approved yet.
 - **Parked for after testing:** goal picker (Strength / Muscle / Conditioning, any combination) replacing the Focus tracks, with Bodyweight as an on/off switch. Conditioning stays out until then.
 
 ## Owner preferences
@@ -44,7 +44,7 @@ These apply to **Roll Fit's own program and its suggestions**. Exercises a user 
 - supabase-js loads from jsDelivr with `defer`; if it fails, the app still works offline and sign-in shows "Can't reach the server". Project URL + publishable key are in `SB_URL` / `SB_KEY` (never put the secret key in the app).
 
 ## State object `S` (key fields)
-onboarded, name, daysPerWeek (2–5), track, belt, stripes, xp, dayIdx, prog (2 = 11-week saves), orms{}, prs{}, workouts[], pctBump{}, dpState{}, exSwaps{}, bjjDays[], daySwap, lastLogin, startDate
+onboarded, name, daysPerWeek (2–5), track, belt, stripes, xp, dayIdx, prog (2 = 11-week saves), orms{}, prs{}, workouts[], pctBump{}, dpState{}, exSwaps{}, bjjDays[], daySwap, compDate, compOn, compFrom, compDone, lastLogin, startDate
 
 ## Program engine
 - Constants `TEST_WK=10`, `LAST_WK=11`. `isHeavyW(w)` = odd weeks 1-9, `isLightW(w)` = even weeks + both deloads, `isDeloadW(w)` = 6 or 11. `weekType()` / `weekBlurb()` give the labels.
@@ -64,12 +64,17 @@ onboarded, name, daysPerWeek (2–5), track, belt, stripes, xp, dayIdx, prog (2 
 |---|---|---|---|---|
 | offseason | 1.0 | 2 | 0 | no |
 | inseason | 0.5 | 1 | 0 | no |
-| comp | 0.75 (weeks 8-9: 0.5) | 2 (weeks 8-9: 1) | +3 | no |
+| comp | 0.75 (weeks 8-9: 0.5) | 2 (weeks 8-9: 1) | +3 (week 9: 0) | no |
+| compbuild (internal: date set, more than 63 days out) | 1.0 | 2 | 0 | no |
 | minimal (shown as **Bodyweight**) | 0.9 | 2 (unused) | 0 | yes |
 
-- Each focus must stay clearly different and match its card (owner rule, Dec 2026). Evidence: `docs/research.md` "Focus tracks". Average hard sets vs Off-Season: In-Season about -36%, Comp about -16% with a two-week taper (week 9 about 45% below week 7).
+- Each focus must stay clearly different and match its card (owner rule, Dec 2026). Evidence: `docs/research.md` "Focus tracks". Average hard sets vs Off-Season: In-Season about -36%. Comp: weeks 1-5 and 7 about -11 to -14%, week 9 is 44-64% below week 7.
 - In-Season keeps the **same weights** and cuts sets (load is what holds strength). Comp keeps weights heavy while sets drop. `trackDose(w)` / `trackSets()` / `trackBackoffs()` apply it; accessories can go down to 1 set, Face Pull stays full.
-- Comp Prep has no competition date: the card says to start 9 weeks before, and the week 9 text says to stop lifting about 3 days out. A date picker is still not approved.
+- **Competition countdown (owner request, Dec 2026):** choosing Comp Prep requires a date (`S.compDate`; setup and Training Focus sheet). It runs on the **calendar**: `compSync()` (called by `goScr()`, never during a workout) starts the countdown at 63 days out (`S.compOn`) and jumps `dayIdx` forward when a new calendar week starts, so missed days never move the peak. `compPause()` = nothing to lift (ahead of schedule, last lift done, or fewer than 3 days out); `advanceDay()` waits then.
+  - More than 63 days out: normal block, full volume. Weeks 1-7: +3% loads, fewer sets, week 6 easy. **Week 8: heaviest** (uses the `w9` tables, `isHeavyW(8)` is true for comp). **Week 9: `wC` tables**, main-lift days only, nothing near a max, no weight changes recorded (`isEasyW`). No lifting in the last 2 days. Day after: deload week, then a new block on `S.compFrom`.
+  - `compEase()`: fewer than 4 workouts in the last 28 days (from week 3 on) caps main lifts at 80%.
+  - Old saves on comp without a date still run the block (taper in week 9, test in week 10) and see a "Set competition date" card.
+  - Days out use `daysTo()` / `addDays()` at noon local time (safe across clock changes). Changes made by `compSync()` use `saveLocal()` (no new `_ts`).
 
 ## Workout logger
 - `buildSets(e)` — primary: pyramid warmups (60s rest) → TOP set with RIR input (180s) → backoffs (120s). Accessories use `dpState` double progression. Small one-joint lifts: arms 10 reps heavy / 15 light, leg curl 10 / 12, hips 10 / 15, with the last set taken to 1-2 reps left (`isSmallLift()`). Deload week overrides dpState (lower reps, ~85% weight).
