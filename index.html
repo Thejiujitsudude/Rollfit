@@ -29,7 +29,7 @@
 html,body{min-height:100%;}
 body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
-input,select{font-family:inherit;font-size:inherit;color:var(--txt);}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt);}
 h1{font-weight:900;letter-spacing:-.02em;}
 
 #app{max-width:640px;margin:0 auto;min-height:100vh;}
@@ -126,7 +126,7 @@ h1{font-weight:900;letter-spacing:-.02em;}
 .set-l.top{color:#e2bf73;}
 .set-v{flex:1;display:flex;align-items:center;gap:6px;font-size:var(--md);min-width:0;}
 .set-v.mu{color:var(--mu);font-size:var(--sm);}
-.si-in{width:64px;background:transparent;border:none;border-bottom:1px solid var(--ln2);border-radius:0;padding:4px 2px;color:var(--txt);font-size:var(--md);font-weight:700;text-align:center;outline:none;}
+.si-in{width:64px;background:transparent;border:none;border-bottom:1px solid var(--ln2);border-radius:0;padding:4px 2px;color:var(--txt);font-size:16px;font-weight:700;text-align:center;outline:none;}
 .si-in.r{width:44px;}
 .si-in:focus{border-bottom-color:var(--red);}
 .x{color:var(--mu2);font-size:var(--sm);}
@@ -210,7 +210,8 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
     </div>
     <div style="margin-top:auto;position:sticky;bottom:0;padding:var(--g3) 0 calc(var(--g2) + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(22,20,18,0),var(--bg) 30%);">
       <button class="btn btn-p" onclick="obGo(1)">Get Started</button>
-      <button class="btn btn-g" onclick="openOv('ov-account')" style="margin-top:var(--g2);border:none;">Already have an account? Sign in</button>
+      <button class="btn btn-g" onclick="openOv('ov-account')" id="ob-signin" style="margin-top:var(--g2);border:none;">Already have an account? Sign in</button>
+      <button class="btn btn-g" onclick="location.reload()" id="ob-cancel" style="margin-top:var(--g2);border:none;display:none;">Cancel, keep my program</button>
     </div>
     <div style="height:var(--g4);"></div>
   </div>
@@ -399,6 +400,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
   </div>
   <div id="prog-days"></div>
   <div class="card" id="prog-swaps" style="display:none;"></div>
+  <button class="btn btn-g" onclick="startOver()" style="margin-top:var(--g3);border:none;">Start over or change days per week</button>
 </section>
 
 <!-- PROGRESS -->
@@ -729,7 +731,7 @@ function nth(n){ return n+(n===1?'st':n===2?'nd':n===3?'rd':'th'); }
 var BW_MOVES=/^(Pull-Ups|Chin-Ups|Towel Pull-Ups|Assisted Pull-Ups|Rope Climb|Dips|Nordic Curl|Hanging Leg Raise|Hanging Knee Raise|Ab Wheel Rollout|Step-Up)$/;
 function isBWMove(n){ return BW_MOVES.test(n)||Object.keys(MINIMAL_SWAPS).some(function(k){return MINIMAL_SWAPS[k][0]===n;})||['Bulgarian Split Squat','Broad Jump','Box Jump','Depth Jump'].indexOf(n)!==-1; }
 // Nearest weight you can load: barbells move in 5s (a 2.5 on each side), everything else in 2.5s
-function loadable(n,w){ return isBarbellEx(n)?Math.round(w/5)*5:round25(w); }
+function loadable(n,w){ return isBarbellEx(n)?Math.max(BAR_WEIGHT,Math.round(w/5)*5):round25(w); } // never under the empty bar
 // Warm-up weight for a rep-based lift: about half. A barbell can't go under the empty bar.
 function wuWeight(n,w){
   if(!w||BW_MOVES.test(n))return ''; // pull-ups, dips: warm up with bodyweight
@@ -1070,19 +1072,18 @@ function doSwap(ei,newName){
   if(ei===null){renderToday();renderProgram();return;}
   var ex=AWO.ex[ei];
   if(!ex)return;
-  var started=ex.sets.some(function(s){return s.done;});
   delete ex.rir;
-  if(ex.p&&!started){ // nothing logged yet: rebuild the sets so known weights load
-    var ne=swapEx(ex.p,newName);
-    ex.p=planOf(ne);ex.sets=buildSets(ne);ex.isPrimary=!!ne.pct;ex.rest=ne.rest||90;ex.n=newName;ex.note=ne.note;
-  } else {
-    ex.n=newName;
-    ex.sets.forEach(function(s){
-      if(s.type!=='dynwu'&&!s.done)s.w='';
-      if(s.type!=='dynwu')s.r=fitReps(old,newName,s.r);
-    });
-    ex.note=libNote(newName);
-  }
+  var logged=ex.sets.filter(function(s){return s.done&&s.type!=='wu';}),work=ex.sets.filter(function(s){return s.type!=='wu';});
+  var plan=ex.p||{n:old,wu:0,s:work.length||3,r:(work[0]&&work[0].r)||8,rest:ex.rest};
+  var ne=swapEx(plan,newName),sets=buildSets(ne);
+  if(AWO.noGym)sets.forEach(function(s){s.w='';s.guess=false;});
+  var nx={n:newName,p:ex.p?planOf(ne):null,sets:sets,rest:ne.rest||90,note:ne.note,isPrimary:!!ne.pct,isWarmup:false};
+  if(logged.length){ // sets already logged stay under the old exercise; the new one gets the sets that are left
+    var left=Math.max(1,work.length-logged.length),n=0;
+    nx.sets=sets.filter(function(s){return s.type==='wu'||n++<left;});
+    ex.sets=ex.sets.filter(function(s){return s.done;});
+    AWO.ex.splice(ei+1,0,nx);
+  } else AWO.ex[ei]=nx;
   renderWO();
 }
 // Swaps the user keeps: {program exercise: their exercise}. Re-swapping edits the same entry; picking the original clears it.
@@ -1491,6 +1492,7 @@ var S={
   // dpState: {exerciseName: {reps, hitTopTwice, weight}} — double progression state for accessories
   pctBump:{}, dpState:{},
 };
+var FRESH=JSON.stringify(S);
 function saveLocal(){ try{localStorage.setItem('rs5',JSON.stringify(S));}catch(e){} }
 function save(){ S._ts=Date.now(); saveLocal(); queueSync(); }
 function load(){ try{var d=localStorage.getItem('rs5');if(d)S=Object.assign({},S,JSON.parse(d));}catch(e){} migrateProg(); }
@@ -1569,7 +1571,7 @@ function renderBelt(){
       S.stripes=belt.stripes;
       break;
     }
-    save();
+    saveLocal();
   }
 
   document.getElementById('h-belt-name').textContent=belt.name+' Belt';
@@ -1679,7 +1681,7 @@ function obGo(n){
     if(!nm){alert('Enter your name');return;}
     S.name=nm;
   }
-  if(n===5){var ox=document.getElementById('ob-extra');if(ox.dataset.d!=obDays){ox.dataset.d=obDays;ox.innerHTML=extraLifts(obDays).map(function(k){return ormField(k,'data-ob-orm');}).join('');}}
+  if(n===5){var ox=document.getElementById('ob-extra');if(ox.dataset.d!=obDays){ox.dataset.d=obDays;ox.innerHTML=extraLifts(obDays).map(function(k){return ormField(k,'data-ob-orm');}).join('');ox.querySelectorAll('input').forEach(function(i){i.value=obKeep[i.dataset.obOrm]||'';});}}
   document.querySelectorAll('.obs').forEach(function(x){x.classList.remove('on');});
   document.getElementById('obs'+n).classList.add('on');
   document.getElementById('ob').scrollTop=0;
@@ -1707,6 +1709,24 @@ function obDone(){
   document.getElementById('ob').classList.remove('open');
   initApp();
 }
+
+// Back to setup with a clean slate. Nothing is erased until setup is finished.
+function startOver(){
+  if(AWO){alert('Finish or cancel your workout first.');return;}
+  if(!confirm('Start over from week 1? Finishing setup erases your workouts, PRs and belt progress. Your name and maxes stay filled in.'))return;
+  clearTimeout(syncTimer);
+  var keep=S.orms||{},nm=S.name;
+  S=Object.assign({},JSON.parse(FRESH),{prog:2,pid:Date.now(),name:nm,lastLogin:S.lastLogin});
+  document.getElementById('ob-nm').value=nm==='Athlete'?'':nm;
+  document.querySelectorAll('#obs5 [data-ob-orm]').forEach(function(i){i.value=keep[i.dataset.obOrm]||'';});
+  obKeep=keep;
+  document.getElementById('ob-signin').style.display='none';
+  document.getElementById('ob-cancel').style.display='';
+  document.getElementById('ob-extra').dataset.d='';
+  obGo(0);
+  document.getElementById('ob').classList.add('open');
+}
+var obKeep={};
 
 // Usual BJJ days (optional) + heavy-day warning
 var WEEKDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1785,7 +1805,7 @@ function goScr(id){
 
 // ── INIT ───────────────────────────────────────────────────────
 function initApp(){
-  if(S.lastLogin!==td()){S.xp=(S.xp||0)+10;S.lastLogin=td();save();}
+  if(S.lastLogin!==td()){S.xp=(S.xp||0)+10;S.lastLogin=td();saveLocal();} // no new timestamp: opening the app must not beat a newer cloud copy
   goScr('home');
 }
 
@@ -2150,7 +2170,7 @@ function buildSets(e){
       var w=i===0&&bar?BAR_WEIGHT:orm?loadable(e.n,orm*(p/100)):0;
       if(bar&&w)w=Math.max(BAR_WEIGHT,w);
       var r=i===0?10:i===1?5:i===2?3:2;
-      sets.push({w:w||'',r:r,done:false,type:'wu',lbl:'W'+(i+1),rest:60,f:f});
+      sets.push({w:w||'',r:r,done:false,type:'wu',lbl:'W'+(i+1),rest:wk()===TEST_WK&&i===wuCount-1?180:60,f:f});
     }
     sets.push({
       w:orm?loadable(e.n,orm*topSetPct(e)/100):'',
@@ -2169,7 +2189,7 @@ function buildSets(e){
     var targetW='',guess=false;
     if(dp&&dp.w){
       targetW=dl?loadable(e.n,dp.w*(w0===6?0.9:0.85)):dp.w; // semi-deload ~10% lighter, full deload ~15%
-    } else if(!dp){
+    } else if(!dp||(!isBWMove(e.n)&&!isHold(e.n)&&!isFixedReps(e.n))){ // nothing logged, or logged without a weight
       // Find best logged weight for this exercise
       var lastW=0;
       (S.workouts||[]).forEach(function(wo){
@@ -2572,7 +2592,13 @@ function nextUp(ei){
   return 'Last set done. Tap Finish when you\'re ready.';
 }
 function addSet(ei){var ex=AWO.ex[ei];var last=ex.sets[ex.sets.length-1];ex.sets.push({w:last?last.w:'',r:last?last.r:8,done:false,type:'work',lbl:''+(ex.sets.filter(function(s){return s.type==='work'||s.type==='top'||s.type==='bo';}).length+1)});renderWO();}
-function rmEx(ei){AWO.ex.splice(ei,1);renderWO();}
+function rmEx(ei){
+  var ex=AWO.ex[ei],d=ex.sets.filter(function(s){return s.done&&s.type!=='wu';}).length;
+  if(d&&!confirm('Remove '+ex.n+'? '+d+' logged set'+(d>1?'s':'')+' will be deleted.'))return;
+  AWO.ex.splice(ei,1);
+  syncPRs([ex.n],AWO);
+  renderWO();
+}
 function flashPR(msg){var f=document.getElementById('pr-fl');document.getElementById('pr-fl-tx').textContent=msg;f.classList.add('on');setTimeout(function(){f.classList.remove('on');},3000);}
 
 // ── PROGRESSIVE OVERLOAD ENGINE ────────────────────────────────
@@ -2616,11 +2642,8 @@ function applyProgressiveOverload(savedWorkout){
           S.orms[ex.n]=est;
         }
       } else if(!isPrimary&&est>(S.orms[ex.n]||0)){
-        // Accessories: use Epley estimate, but don't overwrite a real 1RM input
-        // Only auto-set if user hasn't manually entered one
-        if(!(S.orms[ex.n]&&S.orms[ex.n]>0)){
-          S.orms[ex.n]=est;
-        }
+        // Accessories: a logged set can raise the estimate, never lower it (very high reps are a poor guide)
+        if(r<=12||!S.orms[ex.n])S.orms[ex.n]=est;
       }
     });
 
@@ -2662,7 +2685,7 @@ function applyProgressiveOverload(savedWorkout){
         feedback.push(ex.n+': that was light, so weight goes up to '+up+' lb');
         return;
       }
-      if(w3&&!isFixedReps(ex.n)&&(r<=lo-3||(r<lo&&ex.rir===0))){
+      if(w3&&!isFixedReps(ex.n)&&(r<=lo-3||(r<=lo-2&&ex.rir===0))){
         var dn=Math.max(isBarbellEx(ex.n)?BAR_WEIGHT:2.5,Math.min(w3-(isBarbellEx(ex.n)?5:2.5),loadable(ex.n,w3*0.9)));
         S.dpState[k]={reps:lo,w:Math.min(w3,dn),hitTopCount:0};
         if(dn<w3)feedback.push(ex.n+': too heavy for '+lo+' reps, so weight drops to '+dn+' lb');
@@ -2711,6 +2734,8 @@ function cancelWO(){if(!confirm('Cancel workout? Progress will be lost.'))return
 function doneSets(e){ return e.sets.filter(function(s){return s.done&&s.type!=='dynwu';}).length; }
 function finishWO(){
   if(!AWO.ex.reduce(function(a,e){return a+doneSets(e);},0)){alert('Complete at least one set first!');return;}
+  var left=AWO.ex.reduce(function(a,e){return a+e.sets.filter(function(s){return !s.done&&s.type!=='wu'&&s.type!=='dynwu';}).length;},0);
+  if(left&&!confirm(left+' set'+(left>1?'s aren\'t':' isn\'t')+' checked off. Finish anyway?'))return;
   endWO(true);
 }
 function endWO(doSave){
@@ -2806,6 +2831,10 @@ function saveORMs(){
     if(!isNaN(v)&&v>0)S.orms[n]=v;
     else if(!inp.value.trim())delete S.orms[inp.dataset.orm];
   });
+  if(AWO&&!AWO.noGym)AWO.ex.forEach(function(ex){ // workout already open: load weights into anything not started
+    if(ex.p&&!ex.sets.some(function(s){return s.done;})&&(ex.isPrimary||!ex.sets.some(function(s){return s.type==='work'&&s.w;})))ex.sets=buildSets(ex.p);
+  });
+  saveAWO();
   save();renderHome();closeOv('ov-orm');
 }
 
@@ -2880,10 +2909,11 @@ function fmtD(s){if(!s)return '—';var d=new Date(s+'T00:00:00');return d.toLoc
 // ── CLOUD SYNC (Supabase) ──────────────────────────────────────
 // Local-first: localStorage is always written; when signed in, the whole S
 // object is also backed up to public.user_state (one row per user, RLS-locked).
-// Conflict rule: whichever copy has the newer S._ts wins.
+// Conflict rule: same program (S.pid) = the copy with more workouts wins, then the newer S._ts.
+// Different program (after Start over) = newer S._ts, except on a manual sign-in.
 var SB_URL='https://glzmmnqamulkawxruhbr.supabase.co';
 var SB_KEY='sb_publishable_OyWBZl3QgXx-lIoqCRwVbQ_abKoWA7R'; // publishable key — safe in the browser
-var sb=null,sbUser=null,syncTimer=null,lastSync=null;
+var sb=null,sbUser=null,syncTimer=null,lastSync=null,pulled=false; // pulled = checked the cloud copy since the app was last opened
 
 function sbInit(){
   try{ if(!sb&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY); }catch(e){console.warn('sbInit:',e.message);}
@@ -2898,8 +2928,13 @@ function queueSync(){
   clearTimeout(syncTimer);
   syncTimer=setTimeout(pushState,1500);
 }
+// Never back up before looking at the cloud copy: another device may be ahead
 function pushState(){
   if(!sb||!sbUser)return Promise.resolve(false);
+  if(pulled)return pushNow();
+  return pullAndMerge().then(function(rep){ if(rep)applyPulledState(); return pulled?pushNow():false; });
+}
+function pushNow(){
   return sb.from('user_state').upsert({user_id:sbUser.id,state:S,updated_at:new Date().toISOString()})
     .then(function(r){
       if(r.error){console.warn('sync push:',r.error.message);return false;}
@@ -2912,17 +2947,19 @@ function pullAndMerge(signIn){
   return sb.from('user_state').select('state').eq('user_id',sbUser.id).maybeSingle()
     .then(function(r){
       if(r.error){console.warn('sync pull:',r.error.message);return false;}
+      pulled=true;
       var remote=r.data&&r.data.state;
-      if(!remote){ if(S.onboarded)return pushState().then(function(){return false;}); return false; }
+      if(!remote){ if(S.onboarded)return pushNow().then(function(){return false;}); return false; }
       var nR=(remote.workouts||[]).length,nL=(S.workouts||[]).length;
-      // Signing in on a phone that was set up fresh: the account's longer history wins, even if this phone is newer
-      if(!S.onboarded||(signIn&&nR>nL)||(!(signIn&&nL>nR)&&(remote._ts||0)>(S._ts||0))){
+      var byCount=(signIn||(S.pid||0)===(remote.pid||0))&&nR!==nL;
+      var newer=(remote._ts||0)>(S._ts||0);
+      if(!S.onboarded||(byCount?nR>nL:newer)){
         S=Object.assign({},S,{prog:0},remote);
         migrateProg();
         saveLocal();lastSync=new Date();
         return true;
       }
-      if((signIn&&nL>nR)||(S._ts||0)>(remote._ts||0))return pushState().then(function(){return false;});
+      if(byCount||(S._ts||0)>(remote._ts||0))return pushNow().then(function(){return false;});
       lastSync=new Date();return false;
     }).catch(function(e){console.warn('sync pull:',e.message);return false;});
 }
@@ -2971,7 +3008,7 @@ function acctSignIn(){
 function acctSignOut(){
   if(!sb)return;
   pushState().then(function(){return sb.auth.signOut();}).then(function(){
-    sbUser=null;lastSync=null;
+    sbUser=null;lastSync=null;pulled=false;
     acctMsg('Signed out. Your data is still on this phone.');
     renderAccount();renderAcctCard();
   });
@@ -3009,6 +3046,20 @@ function sbBoot(){
     pullAndMerge().then(function(replaced){ if(replaced)applyPulledState(); else renderAcctCard(); });
   }).catch(function(e){console.warn('sbBoot:',e.message);});
 }
+
+// Home Screen apps resume without reloading: refresh the day and check the cloud when the app comes back
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible'||!S.onboarded)return;
+  if(S.lastLogin!==td()&&!AWO&&!document.querySelector('.ov.open')){S.xp=(S.xp||0)+10;S.lastLogin=td();saveLocal();goScr(curScr);}
+  pulled=false;
+  if(sbUser)pullAndMerge().then(function(rep){ if(rep)applyPulledState(); else renderAcctCard(); });
+});
+
+// Tapping a filled number box selects it, so typing replaces the number instead of adding digits
+document.addEventListener('focusin',function(e){
+  var i=e.target;
+  if(i.tagName==='INPUT'&&i.type==='number')setTimeout(function(){try{if(document.activeElement===i)i.select();}catch(x){}},0);
+});
 
 // ── BOOT ───────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded',function(){
