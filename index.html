@@ -243,7 +243,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
     <div id="ob-track" style="margin-bottom:var(--g5);">
       <div class="trk" data-t="offseason" onclick="obSelTrack(this)">
         <div class="trk-n">Off-Season Strength</div>
-        <div class="trk-d">Full volume, heaviest loads. Build maximum strength when mat time is lighter.</div>
+        <div class="trk-d">Full volume. Build maximum strength when mat time is lighter.</div>
       </div>
       <div class="trk sel" data-t="inseason" onclick="obSelTrack(this)">
         <div class="trk-n">In-Season</div>
@@ -251,7 +251,7 @@ details.wdc[open]>summary{margin-bottom:var(--g2);}
       </div>
       <div class="trk" data-t="comp" onclick="obSelTrack(this)">
         <div class="trk-n">Comp Prep</div>
-        <div class="trk-d">Higher intensity, lower volume, more explosive work. Peak for a tournament.</div>
+        <div class="trk-d">Heaviest loads, lower volume. Peak for a tournament.</div>
       </div>
       <div class="trk" data-t="minimal" onclick="obSelTrack(this)">
         <div class="trk-n">Bodyweight</div>
@@ -600,7 +600,7 @@ const EX_LIB=[
   // WARMUP / PLYOMETRIC — explosive, always opens session
   {n:'Box Jump',              c:'Warmup',         note:'Explosive leg power. Full reset between reps. 3-5 reps only.'},
   {n:'Broad Jump',            c:'Warmup',         note:'Jump forward as far as you can and stick the landing. Full reset each rep.'},
-  {n:'Depth Jump',            c:'Warmup',         note:'Reactive plyometric. Lower joint stress than box jump, similar power carryover.'},
+  {n:'Depth Jump',            c:'Warmup',         note:'Step off a low box, land soft, then jump straight up. Harder on the joints than a box jump, so keep the box low.'},
   {n:'Kettlebell Swing',      c:'Warmup',         note:'Ballistic hip extension. Power not cardio — reset each rep.'},
   {n:'Single-Arm KB Swing',   c:'Warmup',         note:'Swing with one hand. Hip power plus grip, and your trunk has to stop you twisting.'},
   {n:'Medicine Ball Rotational Slam',c:'Warmup',  note:'Explosive rotational power. Turn through your hips, not just your arms.'},
@@ -1027,6 +1027,11 @@ function openSwap(ei){ if(AWO&&AWO.ex[ei])showSwap({ei:ei,name:AWO.ex[ei].n,keep
 function openSwapFor(name){ showSwap({ei:null,name:name,keep:true}); }
 function setSwapKeep(k){ swapCtx.keep=k; renderSwapKeep(); }
 function renderSwapKeep(){
+  // "Every week" only works on an exercise the program itself put here (not a sore-area, one-day or added one)
+  if(swapCtx.ei!==null&&(AWO.noGym||!(getProgDays()[S.dayIdx%7].ex||[]).some(function(e){return e.n===swapCtx.name&&!e.injSwap&&!e.isWarmup;}))){
+    document.getElementById('swap-keep').innerHTML='<div style="font-size:var(--xs);color:var(--mu);margin-bottom:var(--g3);">This changes it for today only.</div>';
+    return;
+  }
   document.getElementById('swap-keep').innerHTML=swapCtx.ei===null?
     '<div style="font-size:var(--xs);color:var(--mu);margin-bottom:var(--g3);">This changes it every week. Undo anytime on the Program tab.</div>':
     '<div class="chip-row" style="margin-bottom:var(--g3);">'+[[false,'Just today'],[true,'Every week']].map(function(o){
@@ -1071,7 +1076,7 @@ function doSwap(ei,newName){
   closeOv('ov-swap');
   if(ei===null){renderToday();renderProgram();return;}
   var ex=AWO.ex[ei];
-  if(!ex)return;
+  if(!ex||newName===ex.n)return;
   delete ex.rir;
   var logged=ex.sets.filter(function(s){return s.done&&s.type!=='wu';}),work=ex.sets.filter(function(s){return s.type!=='wu';});
   var plan=ex.p||{n:old,wu:0,s:work.length||3,r:(work[0]&&work[0].r)||8,rest:ex.rest};
@@ -1608,11 +1613,11 @@ function renderBelt(){
 //   minimal   — restricts to dumbbell/band/bodyweight equivalents
 var TRACKS={
   offseason:{name:'Off-Season Strength',volMult:1.0, pctAdj:0,  minimal:false,
-    blurb:'Full volume, heaviest loads.'},
+    blurb:'Full volume.'},
   inseason: {name:'In-Season',          volMult:0.7, pctAdj:-3, minimal:false,
     blurb:'Reduced volume to protect mat performance.'},
   comp:     {name:'Comp Prep',          volMult:0.6, pctAdj:+3, minimal:false,
-    blurb:'Higher intensity, lower volume. Peaking.'},
+    blurb:'Heaviest loads, lower volume. Peaking.'},
   minimal:  {name:'Bodyweight',         volMult:0.9, pctAdj:0,  minimal:true,
     blurb:'No weights needed. Train at home with just your bodyweight.'},
 };
@@ -1936,7 +1941,7 @@ function renderToday(){
   renderBJJDays();
   renderHeavyWarn();
   document.getElementById('td-purpose').textContent=day.rest?'No lifting today. Roll, drill, or rest, then mark the day done.':
-    curTrack().minimal?'Tap Start when you\'re ready. No equipment needed.':'Tap Start when you\'re ready. Your weights are already loaded.';
+    curTrack().minimal?'Tap Start when you\'re ready. No equipment needed.':'Tap Start when you\'re ready. '+(day.ex.some(function(e){return e.pct&&!effectiveORM(e.n);})?'No 1RM for your main lift yet, so type in the weight you use.':'Your weights are already loaded.');
   document.getElementById('td-more').style.display=(day.rest||curTrack().minimal)?'none':'';
   if(done){
     document.getElementById('td-sub').textContent=TEST_WK+' weeks done';
@@ -2104,7 +2109,7 @@ function renderProgress(){
   var hist=S.workouts.slice(-20).reverse();
   document.getElementById('pr-history').innerHTML=hist.length?hist.map(function(wo){
     var sets=wo.ex.reduce(function(a,e){return a+doneSets(e);},0);
-    var vol=wo.ex.reduce(function(a,e){return a+e.sets.reduce(function(b,s){return b+(parseFloat(s.w)||0)*(parseFloat(s.r)||0);},0);},0);
+    var vol=wo.ex.reduce(function(a,e){return a+e.sets.reduce(function(b,s){return b+(s.done?(parseFloat(s.w)||0)*(parseFloat(s.r)||0):0);},0);},0);
     return '<div class="prf"><div><div style="font-weight:700;">'+wo.dayName+'</div><div style="font-size:var(--xs);color:var(--mu);">'+fmtD(wo.date)+' · '+sets+' sets · '+(wo.dMin||0)+'min · '+Math.round(vol).toLocaleString()+' lb</div></div><span class="bdg bdg-r">✓</span></div>';
   }).join(''):'<div style="color:var(--mu);font-size:var(--sm);">No sessions yet.</div>';
 }
